@@ -30,6 +30,7 @@ if (import.meta.env.DEV && isBrowser()) {
   const CATEGORIES = ["Bug / Erro", "Dúvida", "Denúncia", "Suporte VIP", "Outros"];
 
   const PERMISSIONS = {
+    Home: { Announce: true, HealAll: true, ReviveAll: true, ClearVehicles: true, KickAll: true, SpawnVehicle: true, AddGroup: true },
     Characters: {
       View: true,
       Spectate: true,
@@ -47,6 +48,8 @@ if (import.meta.env.DEV && isBrowser()) {
       SetPed: true,
       Bank: { View: true, Add: true, Remove: true },
       Gemstone: { View: true, Add: true, Remove: true },
+      Inventory: { View: true, Add: true, Remove: true },
+      Vehicles: { View: true, Add: true, Delete: true, ReleaseImpound: true, Waypoint: true, Store: true },
     },
     Tickets: true,
     Server: true,
@@ -169,6 +172,34 @@ if (import.meta.env.DEV && isBrowser()) {
   };
 
   const callbacks = {
+    Home: () => ({
+      PlayersOnline: 12,
+      PlayersTotal: 4646,
+      StaffOnline: 3,
+      StaffTotal: 18,
+      TicketsOpen: 2,
+      TicketsTotal: 47,
+      PlayersByGroup: {
+        Admin:           { online: 3, total: 8 },
+        Bahamas:         { online: 1, total: 5 },
+        Barragem:        { online: 2, total: 12 },
+        Burgershot:      { online: 4, total: 20 },
+        Catavento:       { online: 0, total: 3 },
+        CayoPerico:      { online: 1, total: 7 },
+        Cemiterio:       { online: 0, total: 2 },
+        "Club 77":       { online: 2, total: 9 },
+        Egito:           { online: 1, total: 4 },
+        Fabrica:         { online: 3, total: 15 },
+        "Fazenda Cayo Perico": { online: 0, total: 6 },
+      },
+      RecentTickets: TICKETS.slice(0, 5),
+      StaffMessages: [
+        { Passport: 34, Name: "Maria Souza", Message: "Alguém online?", CreatedAt: now() - 600 },
+        { Passport: 99, Name: "Admin Teste", Message: "Sim, pode falar.", CreatedAt: now() - 540 },
+        { Passport: 34, Name: "Maria Souza", Message: "Tem um player com comportamento suspeito no servidor.", CreatedAt: now() - 480 },
+        { Passport: 99, Name: "Admin Teste", Message: "Vou verificar agora.", CreatedAt: now() - 420 },
+      ],
+    }),
     Theme: () => getTheme(),
     Avatar: () => null,
     Config: () => ({ Categories: CATEGORIES, BaseMode: "steam", Cooldown: 5 }),
@@ -216,6 +247,46 @@ if (import.meta.env.DEV && isBrowser()) {
     RemoveGroup: ok,
     Bank: ok,
     Gemstone: ok,
+
+    Announce: ok,
+    HealAll: ok,
+    ReviveAll: ok,
+    FreezeTime: ok,
+    ClearVehicles: ok,
+    KickAll: ok,
+    SpawnVehicle: ok,
+    SendStaffMessage: ok,
+    Vehicles: () => [
+      { Plate: "ABC1234", Model: "adder", Garage: "Garagem Central", Impound: false },
+      { Plate: "XYZ5678", Model: "zentorno", Garage: "Garagem do Porto", Impound: false },
+      { Plate: "IMP0001", Model: "sultan", Garage: null, Impound: true },
+      { Plate: "BRZ9988", Model: "elegy2", Garage: "Garagem Central", Impound: false },
+      { Plate: "MOTO001", Model: "hakuchou", Garage: "Garagem do Aeroporto", Impound: false },
+      { Plate: "VAN4321", Model: "speedo", Garage: "Garagem Norte", Impound: false },
+      { Plate: "IMP0002", Model: "oracle2", Garage: null, Impound: true },
+      { Plate: "SUV7777", Model: "granger", Garage: "Garagem Central", Impound: false },
+      { Plate: "OLD1990", Model: "peyote", Garage: "Garagem do Porto", Impound: false },
+      { Plate: "TRK0099", Model: "bison", Garage: "Garagem Norte", Impound: false },
+    ],
+    Inventory: () => ({
+      "0": { item: "WEAPON_PISTOL", amount: 1 },
+      "1": { item: "bandage", amount: 5 },
+      "2": { item: "alliance2", amount: 1 },
+      "3": { item: "a_c_husky", amount: 1 },
+      "4": { item: "ammobox", amount: 2 },
+      "5": { item: "blueprint_bench", amount: 1 },
+      "6": { item: "backpackg", amount: 1 },
+      "7": { item: "analgesic", amount: 3 },
+      "8": { item: "blueberryjuice", amount: 4 },
+      "9": { item: "blue_essence", amount: 30 },
+    }),
+    AddItem: ok,
+    RemoveItem: ok,
+    AddVehicle: ok,
+    DeleteVehicle: ok,
+    ReleaseImpound: ok,
+    VehicleWaypoint: ok,
+    StoreVehicle: ok,
   };
 
   window.fetch = async (input, init) => {
@@ -299,4 +370,14 @@ if (import.meta.env.DEV && isBrowser()) {
 
   // Espera o mount/listeners (useNuiEvent registra no onMounted).
   setTimeout(seed, 50);
+
+  // Simula mensagem de staff chegando após 5s.
+  setTimeout(() => {
+    send("StaffMessage", {
+      Passport: 34,
+      Name: "Maria Souza",
+      Message: "Alguém pode tp até o bank da Central?",
+      CreatedAt: Math.floor(Date.now() / 1000),
+    });
+  }, 5000);
 }

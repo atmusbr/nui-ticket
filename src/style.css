@@ -9,6 +9,10 @@
     --mainHover: 70 80 193;
     --from: 2 3 18;
     --to: 3 5 31;
+    --common: 111 198 106;
+    --rare: 106 198 197;
+    --epic: 198 106 117;
+    --legendary: 198 152 106;
 }
 
 @media screen and (max-width: 800px), screen and (max-height: 600px) {

@@ -13,6 +13,7 @@ import Container from "@components/Container.vue";
 import Toasts from "@components/Toasts.vue";
 import MenuLink from "@components/MenuLink.vue";
 import Scribble from "@icons/Scribble.vue";
+import HomeIcon from "@icons/Home.vue";
 import User from "@icons/User.vue";
 import TicketIcon from "@icons/Ticket.vue";
 import ServerIcon from "@icons/Server.vue";
@@ -38,7 +39,7 @@ useNuiEvent("OpenTickets", (e) => {
 useNuiEvent("OpenAdmin", (e) => {
   settings.admin = true;
   if (e.Permissions.Characters.View || e.Permissions.Tickets) {
-    router.push({ name: "Characters" });
+    router.push({ name: "Home" });
     settings.player.Name = e.Player.Name;
     settings.player.Passport = e.Player.Passport;
     settings.permissions = e.Permissions;
@@ -75,7 +76,8 @@ onMounted(() => {
     },
     mainText: { rgb: true, default: "#ffffff" },
     currency: { variable: "currency", default: "$" },
-    groups: { variable: "groups", default: "$" },
+    groups: { variable: "groups", default: {} },
+    items: { variable: "items", default: {} },
   });
   fetchNui("Config").then((config) => {
     if (config) {
@@ -159,6 +161,7 @@ onMounted(() => {
           </div>
           <div class="flex items-center gap-4">
             <template v-if="settings.admin">
+              <MenuLink :icon="HomeIcon" title="Dashboard" name="Home" />
               <MenuLink
                 v-if="settings.permissions.Characters.View"
                 :icon="User"

@@ -12,6 +12,7 @@ import { vMaska } from "maska/vue";
 import vTooltip from "@directives/tooltip";
 
 import Container from "@components/Container.vue";
+import InventoryTooltip from "@components/InventoryTooltip.vue";
 import Loading from "@components/Loading.vue";
 import Empty from "@components/Empty.vue";
 import Dialog from "@components/Dialog.vue";
@@ -43,6 +44,13 @@ import Trash from "@icons/Trash.vue";
 import Ped from "@icons/Ped.vue";
 import Warning from "@icons/Warning.vue";
 import Settings from "@icons/Settings.vue";
+import Car from "@icons/Car.vue";
+import LockOpen from "@icons/LockOpen.vue";
+import Garage from "@icons/Garage.vue";
+import Plus from "@icons/Plus.vue";
+import Search from "@icons/Search.vue";
+import Corner from "@icons/Corner.vue";
+import itemImage from "@utils/itemImage";
 
 const userSvg = "./images/user.svg";
 
@@ -57,6 +65,122 @@ const character = ref(null);
 const tab = ref("actions");
 const bankInput = ref("");
 const gemInput = ref("");
+
+const inventory = ref({});
+const inventoryLoading = ref(false);
+const inventoryLoaded = ref(false);
+const inventorySearch = ref("");
+const selectedItem = ref(null);
+const removeItemDialog = ref(false);
+const addItemDialog = ref(false);
+const addItemName = ref("");
+const addItemAmount = ref("");
+const tooltipEntry = ref(null);
+const tooltipShow = ref(false);
+const tooltipX = ref(0);
+const tooltipY = ref(0);
+
+const RARITY_RING = {
+  common: "ring-common/25 group-hover/card:ring-common/60 group-hover/card:bg-common/10",
+  rare: "ring-rare/25 group-hover/card:ring-rare/60 group-hover/card:bg-rare/10",
+  epic: "ring-epic/25 group-hover/card:ring-epic/60 group-hover/card:bg-epic/10",
+  legendary: "ring-legendary/25 group-hover/card:ring-legendary/60 group-hover/card:bg-legendary/10",
+};
+
+const RARITY_CORNER = {
+  common: "text-common",
+  rare: "text-rare",
+  epic: "text-epic",
+  legendary: "text-legendary",
+};
+
+const getItemBase = (item) => String(item || "").split("-")[0];
+
+const getItemImg = (item) => {
+  const def = theme.value.items?.[getItemBase(item)];
+  return def?.Index != null ? itemImage(def.Index) : null;
+};
+
+const cardHoverSlot = ref(null);
+const itemNameRefs = {};
+const itemSubRefs = {};
+let marqueeResetTimer = null;
+
+function animateMarquee(el) {
+  if (!el) return;
+  el.style.transition = "none";
+  el.style.transform = "translateX(0)";
+  const overflow = el.scrollWidth - el.clientWidth;
+  if (overflow <= 0) return;
+  setTimeout(() => {
+    if (!el) return;
+    el.style.transition = `transform ${overflow / 60}s linear`;
+    el.style.transform = `translateX(-${overflow}px)`;
+  }, 150);
+}
+
+function resetMarquee(el) {
+  if (!el) return;
+  el.style.transition = "transform 0.3s ease";
+  el.style.transform = "translateX(0)";
+}
+
+const onCardEnter = (slot) => {
+  if (marqueeResetTimer !== null) { clearTimeout(marqueeResetTimer); marqueeResetTimer = null; }
+  cardHoverSlot.value = slot;
+  animateMarquee(itemNameRefs[slot]);
+  animateMarquee(itemSubRefs[slot]);
+};
+
+const onCardLeave = (slot) => {
+  resetMarquee(itemNameRefs[slot]);
+  resetMarquee(itemSubRefs[slot]);
+  marqueeResetTimer = setTimeout(() => { cardHoverSlot.value = null; marqueeResetTimer = null; }, 300);
+};
+
+const onImgEnter = (e, entry) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  tooltipX.value = rect.right;
+  tooltipY.value = rect.top;
+  tooltipEntry.value = entry;
+  tooltipShow.value = true;
+};
+const onImgLeave = () => { tooltipShow.value = false; };
+
+const inventoryList = computed(() =>
+  Object.entries(inventory.value)
+    .map(([slot, { item, amount }]) => {
+      const info = theme.value.items?.[getItemBase(item)] ?? null;
+      return { slot: Number(slot), item, amount, info };
+    })
+    .filter(
+      (e) =>
+        !inventorySearch.value ||
+        (e.info?.Name ?? e.item).toLowerCase().includes(inventorySearch.value.toLowerCase()) ||
+        e.item.toLowerCase().includes(inventorySearch.value.toLowerCase()),
+    )
+    .sort((a, b) => a.slot - b.slot),
+);
+
+const vehicles = ref([]);
+const vehiclesLoading = ref(false);
+const vehiclesLoaded = ref(false);
+const vehicleSearch = ref("");
+const selectedVehicle = ref(null);
+const deleteVehicleDialog = ref(false);
+const releaseImpoundDialog = ref(false);
+const addVehicleDialog = ref(false);
+const addVehiclePlate = ref("");
+const addVehicleModel = ref("");
+
+const filteredVehicles = computed(() =>
+  vehicles.value.filter(
+    (v) =>
+      !vehicleSearch.value ||
+      v.Plate.toLowerCase().includes(vehicleSearch.value.toLowerCase()) ||
+      v.Model.toLowerCase().includes(vehicleSearch.value.toLowerCase()),
+  ),
+);
 
 const copy = (key, text) => {
   if (character.value && !copied.value[key]) copyToClipboard(key, text, copied);
@@ -136,6 +260,176 @@ const addGroup = () => {
 };
 watch(addGroupValue, () => {
   addHierarchy.value = null;
+});
+
+const toggleDeleteVehicle = (v, vehicle = null) => {
+  if (v) selectedVehicle.value = vehicle;
+  busy.value = false;
+  deleteVehicleDialog.value = v;
+};
+const deleteVehicle = () => {
+  if (!busy.value && character.value && selectedVehicle.value) {
+    busy.value = true;
+    fetchNui("DeleteVehicle", {
+      Passport: character.value.Passport,
+      Plate: selectedVehicle.value.Plate,
+    })
+      .then((ok) => {
+        if (ok)
+          vehicles.value = vehicles.value.filter(
+            (v) => v.Plate !== selectedVehicle.value.Plate,
+          );
+      })
+      .finally(() => toggleDeleteVehicle(false));
+  }
+};
+
+const toggleAddItem = (v) => {
+  if (v) {
+    addItemName.value = "";
+    addItemAmount.value = "";
+  }
+  busy.value = false;
+  addItemDialog.value = v;
+};
+const addItem = () => {
+  const amount = parseInt(addItemAmount.value);
+  if (!busy.value && character.value && addItemName.value.trim() && amount > 0) {
+    busy.value = true;
+    fetchNui("AddItem", {
+      Passport: character.value.Passport,
+      Item: addItemName.value.trim().toLowerCase(),
+      Amount: amount,
+    })
+      .then((ok) => {
+        if (ok) {
+          const nextSlot = Math.max(-1, ...Object.keys(inventory.value).map(Number)) + 1;
+          inventory.value = {
+            ...inventory.value,
+            [nextSlot]: { item: addItemName.value.trim().toLowerCase(), amount },
+          };
+        }
+      })
+      .finally(() => toggleAddItem(false));
+  }
+};
+
+const toggleRemoveItem = (v, item = null) => {
+  if (v) selectedItem.value = item;
+  busy.value = false;
+  removeItemDialog.value = v;
+};
+const removeItem = () => {
+  if (!busy.value && character.value && selectedItem.value) {
+    busy.value = true;
+    fetchNui("RemoveItem", {
+      Passport: character.value.Passport,
+      Slot: selectedItem.value.slot,
+      Item: selectedItem.value.item,
+    })
+      .then((ok) => {
+        if (ok) {
+          const updated = { ...inventory.value };
+          delete updated[selectedItem.value.slot];
+          inventory.value = updated;
+        }
+      })
+      .finally(() => toggleRemoveItem(false));
+  }
+};
+
+const toggleAddVehicle = (v) => {
+  if (v) {
+    addVehiclePlate.value = "";
+    addVehicleModel.value = "";
+  }
+  busy.value = false;
+  addVehicleDialog.value = v;
+};
+const addVehicle = () => {
+  if (!busy.value && character.value && addVehiclePlate.value.trim() && addVehicleModel.value.trim()) {
+    busy.value = true;
+    fetchNui("AddVehicle", {
+      Passport: character.value.Passport,
+      Plate: addVehiclePlate.value.trim().toUpperCase(),
+      Model: addVehicleModel.value.trim().toLowerCase(),
+    })
+      .then((ok) => {
+        if (ok)
+          vehicles.value.push({
+            Plate: addVehiclePlate.value.trim().toUpperCase(),
+            Model: addVehicleModel.value.trim().toLowerCase(),
+            Garage: null,
+            Impound: false,
+          });
+      })
+      .finally(() => toggleAddVehicle(false));
+  }
+};
+
+const toggleReleaseImpound = (v, vehicle = null) => {
+  if (v) selectedVehicle.value = vehicle;
+  busy.value = false;
+  releaseImpoundDialog.value = v;
+};
+const releaseImpound = () => {
+  if (!busy.value && character.value && selectedVehicle.value) {
+    busy.value = true;
+    fetchNui("ReleaseImpound", {
+      Passport: character.value.Passport,
+      Plate: selectedVehicle.value.Plate,
+    })
+      .then((ok) => {
+        if (ok) {
+          const v = vehicles.value.find(
+            (v) => v.Plate === selectedVehicle.value.Plate,
+          );
+          if (v) v.Impound = false;
+        }
+      })
+      .finally(() => toggleReleaseImpound(false));
+  }
+};
+
+const vehicleWaypoint = (vehicle) => {
+  if (!busy.value && character.value) {
+    busy.value = true;
+    fetchNui("VehicleWaypoint", {
+      Passport: character.value.Passport,
+      Plate: vehicle.Plate,
+    }).finally(() => (busy.value = false));
+  }
+};
+
+const storeVehicle = (vehicle) => {
+  if (!busy.value && character.value) {
+    busy.value = true;
+    fetchNui("StoreVehicle", {
+      Passport: character.value.Passport,
+      Plate: vehicle.Plate,
+    }).finally(() => (busy.value = false));
+  }
+};
+
+watch(tab, (value) => {
+  if (value === "inventory" && character.value && !inventoryLoaded.value) {
+    inventoryLoading.value = true;
+    fetchNui("Inventory", { Passport: character.value.Passport })
+      .then((data) => {
+        if (data) inventory.value = data;
+        inventoryLoaded.value = true;
+      })
+      .finally(() => (inventoryLoading.value = false));
+  }
+  if (value === "vehicles" && character.value && !vehiclesLoaded.value) {
+    vehiclesLoading.value = true;
+    fetchNui("Vehicles", { Passport: character.value.Passport })
+      .then((data) => {
+        if (data) vehicles.value = data;
+        vehiclesLoaded.value = true;
+      })
+      .finally(() => (vehiclesLoading.value = false));
+  }
 });
 
 // Remover grupo
@@ -344,8 +638,7 @@ const actions = [
   },
 ];
 
-const triggerAction = (index) => {
-  const act = actions[index];
+const triggerAction = (act) => {
   if (act && act.allowed && character.value && !busy.value) {
     busy.value = true;
     act.action();
@@ -411,6 +704,10 @@ const gemAction = (type) => {
 watch(
   () => props.passport,
   (value) => {
+    inventory.value = {};
+    inventoryLoaded.value = false;
+    vehicles.value = [];
+    vehiclesLoaded.value = false;
     if (value) {
       loading.value = true;
       fetchNui("Character", { Passport: value })
@@ -534,16 +831,30 @@ watch(
           Ações
         </button>
         <button
-          v-tooltip="'Em breve'"
-          class="flex-1 bg-white/[0.025] ring-1 ring-white/5 rounded-md p-2 disabled:cursor-not-allowed disabled:opacity-50"
-          disabled
+          v-if="settings.permissions.Characters.Inventory?.View"
+          :class="[
+            'flex-1 ring-1 rounded-md p-2 transition',
+            tab === 'inventory'
+              ? theme.grayscale
+                ? 'bg-white text-from ring-white'
+                : 'bg-main text-mainText ring-main'
+              : 'bg-white/[0.025] ring-white/5 hover:bg-white/15',
+          ]"
+          @click="setTab('inventory')"
         >
           Inventário
         </button>
         <button
-          v-tooltip="'Em breve'"
-          class="flex-1 bg-white/[0.025] ring-1 ring-white/5 rounded-md p-2 disabled:cursor-not-allowed disabled:opacity-50"
-          disabled
+          v-if="settings.permissions.Characters.Vehicles?.View"
+          :class="[
+            'flex-1 ring-1 rounded-md p-2 transition',
+            tab === 'vehicles'
+              ? theme.grayscale
+                ? 'bg-white text-from ring-white'
+                : 'bg-main text-mainText ring-main'
+              : 'bg-white/[0.025] ring-white/5 hover:bg-white/15',
+          ]"
+          @click="setTab('vehicles')"
         >
           Veículos
         </button>
@@ -574,10 +885,10 @@ watch(
           />
           <template v-else>
             <button
-              v-for="(act, index) in actions.filter((e) => e.allowed)"
-              :key="index"
+              v-for="act in actions.filter((e) => e.allowed)"
+              :key="act.name"
               class="bg-white/[0.025] ring-1 ring-white/5 rounded-md flex flex-col items-center justify-center gap-2 text-center p-5 hover:bg-white/15 transition-colors"
-              @click="triggerAction(index)"
+              @click="triggerAction(act)"
             >
               <component
                 :is="act.icon"
@@ -586,6 +897,216 @@ watch(
               />
               <p>{{ act.name }}</p>
             </button>
+          </template>
+        </div>
+        <div
+          v-else-if="tab === 'inventory'"
+          class="!duration-300 flex-1 overflow-hidden flex flex-col gap-2"
+        >
+          <Loading v-if="inventoryLoading" text="Buscando inventário..." />
+          <template v-else>
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <Search
+                  class="absolute top-1/2 right-3 -translate-y-1/2 z-10 pointer-events-none size-5 text-white/50"
+                />
+                <input
+                  v-model="inventorySearch"
+                  type="text"
+                  :class="[
+                    'relative z-0 w-full h-9 bg-white/[0.025] rounded-md ring-1 ring-white/5 py-2 px-4 transition',
+                    theme.grayscale ? 'focus:ring-white' : 'focus:ring-main',
+                  ]"
+                  placeholder="Pesquisar..."
+                />
+              </div>
+              <button
+                v-if="settings.permissions.Characters.Inventory?.Add"
+                v-tooltip="'Adicionar item'"
+                :class="[
+                  'size-9 min-w-9 flex items-center justify-center rounded-md transition-colors',
+                  theme.grayscale
+                    ? 'bg-white text-from hover:bg-neutral-300'
+                    : 'bg-main text-mainText hover:bg-mainHover',
+                ]"
+                @click="toggleAddItem(true)"
+              >
+                <Plus class="size-4" />
+              </button>
+            </div>
+            <div class="flex-1 overflow-hidden overflow-y-auto scrollbar-hide">
+              <Empty
+                v-if="inventoryList.length <= 0"
+                text="Nenhum item encontrado."
+              />
+              <div v-else class="grid grid-cols-6 gap-2">
+                <Container
+                  v-for="entry in inventoryList"
+                  :key="entry.slot"
+                  class="group/card flex flex-col gap-2 p-3 transition hover:bg-white/[0.04] overflow-hidden"
+                  @mouseenter="onCardEnter(entry.slot)"
+                  @mouseleave="onCardLeave(entry.slot)"
+                >
+                  <div class="flex items-center justify-between gap-1 text-xs text-white/30">
+                    <span v-if="entry.info?.Type" class="bg-white/10 rounded px-2 py-0.5 truncate text-white/50">{{ entry.info.Type }}</span>
+                    <span class="ml-auto font-mono shrink-0">#{{ entry.slot }}</span>
+                  </div>
+
+                  <div
+                    :class="[
+                      'relative mx-auto size-14 rounded-lg bg-white/5 ring-1 flex items-center justify-center overflow-hidden transition',
+                      entry.info?.Rarity && RARITY_RING[entry.info.Rarity] ? RARITY_RING[entry.info.Rarity] : 'ring-white/10 group-hover/card:ring-white/20',
+                    ]"
+                    @mouseenter="onImgEnter($event, entry)"
+                    @mouseleave="onImgLeave"
+                  >
+                    <img
+                      v-if="getItemImg(entry.item)"
+                      :src="getItemImg(entry.item)"
+                      class="size-full object-contain p-1"
+                      @error="(e) => (e.target.style.display = 'none')"
+                    />
+                    <Car v-else class="size-5 text-white/20" />
+                    <Corner
+                      :class="[
+                        'absolute bottom-0 right-0 z-0 size-4 opacity-40 group-hover/card:opacity-80 transition-opacity',
+                        entry.info?.Rarity && RARITY_CORNER[entry.info.Rarity] ? RARITY_CORNER[entry.info.Rarity] : 'text-transparent',
+                      ]"
+                    />
+                  </div>
+
+                  <div class="text-center leading-tight overflow-hidden">
+                    <p
+                      :ref="(el) => { if (el) itemNameRefs[entry.slot] = el }"
+                      :class="['text-sm font-semibold', cardHoverSlot === entry.slot ? 'whitespace-nowrap' : 'truncate']"
+                    >{{ entry.info?.Name ?? entry.item }}</p>
+                    <p
+                      v-if="entry.info?.Name"
+                      :ref="(el) => { if (el) itemSubRefs[entry.slot] = el }"
+                      :class="['text-xs text-white/30', cardHoverSlot === entry.slot ? 'whitespace-nowrap' : 'truncate']"
+                    >{{ entry.item }}</p>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-1 mt-auto">
+                    <span :class="['text-sm font-bold', theme.grayscale ? 'text-white' : 'text-main']">
+                      x{{ entry.amount }}
+                    </span>
+                    <span v-if="entry.info?.Weight" class="text-xs text-white/40">{{ entry.info.Weight }}kg</span>
+                    <button
+                      v-if="settings.permissions.Characters.Inventory?.Remove"
+                      v-tooltip="'Remover item'"
+                      class="size-6 flex items-center justify-center rounded text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-colors ml-auto"
+                      @click="toggleRemoveItem(true, entry)"
+                    >
+                      <Trash class="size-3.5" />
+                    </button>
+                  </div>
+                </Container>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div
+          v-else-if="tab === 'vehicles'"
+          class="!duration-300 flex-1 overflow-hidden flex flex-col gap-2"
+        >
+          <Loading v-if="vehiclesLoading" text="Buscando veículos..." />
+          <template v-else>
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <Search
+                  class="absolute top-1/2 right-3 -translate-y-1/2 z-10 pointer-events-none size-5 text-white/50"
+                />
+                <input
+                  v-model="vehicleSearch"
+                  type="text"
+                  :class="[
+                    'relative z-0 w-full h-9 bg-white/[0.025] rounded-md ring-1 ring-white/5 py-2 px-4 transition',
+                    theme.grayscale ? 'focus:ring-white' : 'focus:ring-main',
+                  ]"
+                  placeholder="Pesquisar..."
+                />
+              </div>
+              <button
+                v-if="settings.permissions.Characters.Vehicles?.Add"
+                v-tooltip="'Adicionar veículo'"
+                :class="[
+                  'size-9 min-w-9 flex items-center justify-center rounded-md transition-colors',
+                  theme.grayscale
+                    ? 'bg-white text-from hover:bg-neutral-300'
+                    : 'bg-main text-mainText hover:bg-mainHover',
+                ]"
+                @click="toggleAddVehicle(true)"
+              >
+                <Plus class="size-4" />
+              </button>
+            </div>
+            <div class="flex-1 overflow-hidden overflow-y-auto scrollbar-hide space-y-2">
+              <Empty
+                v-if="filteredVehicles.length <= 0"
+                text="Nenhum veículo encontrado."
+              />
+              <Container
+                v-else
+                v-for="(vehicle, index) in filteredVehicles"
+                :key="index"
+                class="flex items-center gap-4 py-3 px-4"
+              >
+                <Car
+                  class="size-5 min-w-5"
+                  :class="theme.grayscale ? 'text-white/50' : 'text-main'"
+                />
+                <div class="flex-1 overflow-hidden">
+                  <div class="flex items-center gap-2">
+                    <p class="font-semibold font-mono">{{ vehicle.Plate }}</p>
+                    <span
+                      v-if="vehicle.Impound"
+                      class="text-xs bg-red-500/20 ring-1 ring-red-500/50 text-red-400 rounded px-2 py-0.5"
+                    >
+                      Apreendido
+                    </span>
+                  </div>
+                  <p class="text-sm text-white/50 truncate">
+                    {{ vehicle.Model
+                    }}<span v-if="vehicle.Garage"> · {{ vehicle.Garage }}</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button
+                    v-if="settings.permissions.Characters.Vehicles?.Waypoint"
+                    v-tooltip="'Localizar no mapa'"
+                    class="size-8 flex items-center justify-center rounded-md text-white/30 hover:text-blue-400 hover:bg-blue-500/10 transition-colors"
+                    @click="vehicleWaypoint(vehicle)"
+                  >
+                    <Waypoint class="size-4" />
+                  </button>
+                  <button
+                    v-if="settings.permissions.Characters.Vehicles?.Store"
+                    v-tooltip="'Guardar veículo'"
+                    class="size-8 flex items-center justify-center rounded-md text-white/30 hover:text-yellow-400 hover:bg-yellow-500/10 transition-colors"
+                    @click="storeVehicle(vehicle)"
+                  >
+                    <Garage class="size-4" />
+                  </button>
+                  <button
+                    v-if="settings.permissions.Characters.Vehicles?.ReleaseImpound && vehicle.Impound"
+                    v-tooltip="'Desapreender'"
+                    class="size-8 flex items-center justify-center rounded-md text-white/30 hover:text-green-400 hover:bg-green-500/10 transition-colors"
+                    @click="toggleReleaseImpound(true, vehicle)"
+                  >
+                    <LockOpen class="size-4" />
+                  </button>
+                  <button
+                    v-if="settings.permissions.Characters.Vehicles?.Delete"
+                    v-tooltip="'Deletar veículo'"
+                    class="size-8 flex items-center justify-center rounded-md text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                    @click="toggleDeleteVehicle(true, vehicle)"
+                  >
+                    <Trash class="size-4" />
+                  </button>
+                </div>
+              </Container>
+            </div>
           </template>
         </div>
         <div
@@ -692,6 +1213,13 @@ watch(
     </template>
     <Empty v-else text="Nenhum personagem selecionado." />
 
+    <InventoryTooltip
+      :entry="tooltipEntry"
+      :show="tooltipShow"
+      :x="tooltipX"
+      :y="tooltipY"
+    />
+
     <Dialog
       :show="groupsDialog"
       :icon="Users"
@@ -791,6 +1319,140 @@ watch(
     >
       <p class="text-center text-white/50">
         Deseja realmente limpar o inventário?
+      </p>
+      <div
+        :class="[
+          'mt-2 mx-auto py-2 px-4 flex items-center justify-center gap-2 text-white/75 text-center ring-1 rounded-md text-sm',
+          theme.grayscale ? 'ring-white/50 bg-white/10' : 'ring-main/50 bg-main/20',
+        ]"
+      >
+        <Warning class="size-4" />
+        <p>Essa ação não pode ser revertida.</p>
+      </div>
+    </Dialog>
+
+    <Dialog
+      :show="addItemDialog"
+      :icon="Plus"
+      title="Adicionar item"
+      confirmText="Confirmar"
+      :loading="busy"
+      @close="toggleAddItem(false)"
+      @confirm="addItem"
+    >
+      <div class="space-y-3">
+        <input
+          v-model="addItemName"
+          type="text"
+          :class="[
+            'w-full bg-white/[0.025] rounded-md ring-1 ring-white/5 py-3 px-4 placeholder:text-white/50 transition',
+            theme.grayscale ? 'focus:ring-white' : 'focus:ring-main',
+          ]"
+          placeholder="Nome do item (ex: bandage)"
+        />
+        <input
+          v-model="addItemAmount"
+          type="number"
+          min="1"
+          :class="[
+            'w-full bg-white/[0.025] rounded-md ring-1 ring-white/5 py-3 px-4 placeholder:text-white/50 transition',
+            theme.grayscale ? 'focus:ring-white' : 'focus:ring-main',
+          ]"
+          placeholder="Quantidade"
+        />
+      </div>
+    </Dialog>
+
+    <Dialog
+      :show="removeItemDialog"
+      :icon="Trash"
+      title="Remover item"
+      confirmText="Confirmar"
+      :loading="busy"
+      @close="toggleRemoveItem(false)"
+      @confirm="removeItem"
+    >
+      <p class="text-center text-white/50">
+        Deseja remover
+        <span class="text-white font-semibold">{{ selectedItem?.info?.Name ?? selectedItem?.item }}</span>
+        (x{{ selectedItem?.amount }}) do slot <span class="font-mono text-white">#{{ selectedItem?.slot }}</span>?
+      </p>
+      <div
+        :class="[
+          'mt-2 mx-auto py-2 px-4 flex items-center justify-center gap-2 text-white/75 text-center ring-1 rounded-md text-sm',
+          theme.grayscale ? 'ring-white/50 bg-white/10' : 'ring-main/50 bg-main/20',
+        ]"
+      >
+        <Warning class="size-4" />
+        <p>Essa ação não pode ser revertida.</p>
+      </div>
+    </Dialog>
+
+    <Dialog
+      :show="addVehicleDialog"
+      :icon="Car"
+      title="Adicionar veículo"
+      confirmText="Confirmar"
+      :loading="busy"
+      @close="toggleAddVehicle(false)"
+      @confirm="addVehicle"
+    >
+      <div class="space-y-3">
+        <input
+          v-model="addVehiclePlate"
+          type="text"
+          :class="[
+            'w-full bg-white/[0.025] rounded-md ring-1 ring-white/5 py-3 px-4 placeholder:text-white/50 transition font-mono uppercase',
+            theme.grayscale ? 'focus:ring-white' : 'focus:ring-main',
+          ]"
+          placeholder="Placa (ex: ABC1234)"
+          maxlength="8"
+        />
+        <input
+          v-model="addVehicleModel"
+          type="text"
+          :class="[
+            'w-full bg-white/[0.025] rounded-md ring-1 ring-white/5 py-3 px-4 placeholder:text-white/50 transition',
+            theme.grayscale ? 'focus:ring-white' : 'focus:ring-main',
+          ]"
+          placeholder="Modelo (ex: adder)"
+        />
+      </div>
+    </Dialog>
+
+    <Dialog
+      :show="releaseImpoundDialog"
+      :icon="LockOpen"
+      title="Desapreender veículo"
+      confirmText="Confirmar"
+      :loading="busy"
+      @close="toggleReleaseImpound(false)"
+      @confirm="releaseImpound"
+    >
+      <p class="text-center text-white/50">
+        Deseja realmente retirar o veículo
+        <span class="text-white font-semibold font-mono">{{
+          selectedVehicle?.Plate
+        }}</span>
+        do impound?
+      </p>
+    </Dialog>
+
+    <Dialog
+      :show="deleteVehicleDialog"
+      :icon="Car"
+      title="Deletar veículo"
+      confirmText="Confirmar"
+      :loading="busy"
+      @close="toggleDeleteVehicle(false)"
+      @confirm="deleteVehicle"
+    >
+      <p class="text-center text-white/50">
+        Deseja realmente deletar o veículo
+        <span class="text-white font-semibold font-mono">{{
+          selectedVehicle?.Plate
+        }}</span
+        >?
       </p>
       <div
         :class="[

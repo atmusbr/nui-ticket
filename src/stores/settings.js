@@ -14,6 +14,7 @@ export const useSettings = defineStore("settings", () => {
   const categories = ref([]);
   const player = ref({ Name: "", Passport: 0, Avatar: "" });
   const permissions = ref({
+    Home: { Announce: false, HealAll: false, ReviveAll: false, ClearVehicles: false, KickAll: false, SpawnVehicle: false, AddGroup: false },
     Characters: {
       View: false,
       Spectate: false,
@@ -31,6 +32,8 @@ export const useSettings = defineStore("settings", () => {
       SetPed: false,
       Bank: { View: false, Add: false, Remove: false },
       Gemstone: { View: false, Add: false, Remove: false },
+      Inventory: { View: false, Add: false, Remove: false },
+      Vehicles: { View: false, Add: false, Delete: false, ReleaseImpound: false, Waypoint: false, Store: false },
     },
     Tickets: false,
     Server: false,
