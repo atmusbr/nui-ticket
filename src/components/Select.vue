@@ -1,5 +1,13 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick, inject } from "vue";
+import {
+  ref,
+  computed,
+  watch,
+  onMounted,
+  onUnmounted,
+  nextTick,
+  inject,
+} from "vue";
 import { useWindowSize, useElementBounding } from "@vueuse/core";
 import { theme } from "@stores/theme";
 import Selector from "@icons/Selector.vue";
@@ -60,7 +68,9 @@ const isSelected = (option) =>
   selected.value && selected.value.Value == option.Value;
 
 const filtered = computed(() =>
-  localOptions.value.filter((o) => o.Label.toLowerCase().includes(search.value)),
+  localOptions.value.filter((o) =>
+    o.Label.toLowerCase().includes(search.value),
+  ),
 );
 
 const sortedOptions = computed(() =>
@@ -237,7 +247,9 @@ watch(open, async (value) => {
             <p>Buscando</p>
           </div>
           <div
-            v-else-if="search && (options ? filtered : localOptions).length <= 0"
+            v-else-if="
+              search && (options ? filtered : localOptions).length <= 0
+            "
             class="w-full h-24 flex items-center justify-center text-center text-white/50"
           >
             Nada encontrado

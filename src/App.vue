@@ -104,7 +104,11 @@ onMounted(() => {
           />
           <div
             class="absolute -top-[34.5rem] -left-[30rem] w-[60rem] h-[60rem] opacity-40"
-            :class="theme.grayscale ? 'bg-shadow-circle-grayscale' : 'bg-shadow-circle'"
+            :class="
+              theme.grayscale
+                ? 'bg-shadow-circle-grayscale'
+                : 'bg-shadow-circle'
+            "
           ></div>
           <Scribble
             class="absolute -top-[29.5rem] -left-[25rem] w-[50rem] h-[50rem]"
@@ -112,7 +116,11 @@ onMounted(() => {
           />
           <div
             class="absolute -top-[17.5rem] -left-[15.5rem] w-[60rem] h-[60rem] opacity-20"
-            :class="theme.grayscale ? 'bg-shadow-circle-grayscale' : 'bg-shadow-circle'"
+            :class="
+              theme.grayscale
+                ? 'bg-shadow-circle-grayscale'
+                : 'bg-shadow-circle'
+            "
           ></div>
           <Scribble
             class="absolute -bottom-[14.5rem] -right-[12rem] w-[50rem] h-[50rem] opacity-5"
@@ -120,7 +128,11 @@ onMounted(() => {
           />
           <div
             class="absolute -bottom-[15rem] -right-[8.25rem] w-[46rem] h-[45rem] opacity-40"
-            :class="theme.grayscale ? 'bg-shadow-circle-grayscale' : 'bg-shadow-circle'"
+            :class="
+              theme.grayscale
+                ? 'bg-shadow-circle-grayscale'
+                : 'bg-shadow-circle'
+            "
           ></div>
           <Scribble
             class="absolute -bottom-[12.5rem] -right-[5.75rem] w-[36rem] h-[35rem]"
@@ -128,7 +140,11 @@ onMounted(() => {
           />
           <div
             class="absolute -bottom-[20.5rem] -right-[17.5rem] w-[60rem] h-[60rem] opacity-20"
-            :class="theme.grayscale ? 'bg-shadow-circle-grayscale' : 'bg-shadow-circle'"
+            :class="
+              theme.grayscale
+                ? 'bg-shadow-circle-grayscale'
+                : 'bg-shadow-circle'
+            "
           ></div>
         </div>
       </div>
@@ -141,7 +157,10 @@ onMounted(() => {
         <div class="relative flex-1">
           <router-view v-slot="{ Component }">
             <Transition name="fade">
-              <component :is="Component" class="absolute top-0 left-0 size-full" />
+              <component
+                :is="Component"
+                class="absolute top-0 left-0 size-full"
+              />
             </Transition>
           </router-view>
         </div>

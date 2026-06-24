@@ -35,7 +35,9 @@ const onInput = (e) => {
       :disabled="disabled"
       @input="onInput"
     ></textarea>
-    <p class="absolute bottom-3 right-5 text-white/50 text-xs pointer-events-none">
+    <p
+      class="absolute bottom-3 right-5 text-white/50 text-xs pointer-events-none"
+    >
       {{ value.length }}/1000
     </p>
   </Container>

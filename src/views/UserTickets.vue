@@ -158,7 +158,10 @@ onMounted(() => {
           <div class="flex items-center gap-2">
             <p>Filtrar categoria:</p>
             <div class="relative h-full">
-              <div v-if="categoryOpen" class="absolute top-0 left-0 size-full"></div>
+              <div
+                v-if="categoryOpen"
+                class="absolute top-0 left-0 size-full"
+              ></div>
               <div
                 :class="[
                   'w-44 h-full flex items-center bg-white/[0.025] ring-1 rounded-md px-4 transition cursor-pointer',
@@ -216,7 +219,10 @@ onMounted(() => {
           <div class="flex items-center gap-2">
             <p>Filtrar status:</p>
             <div class="relative h-full">
-              <div v-if="statusOpen" class="absolute top-0 left-0 size-full"></div>
+              <div
+                v-if="statusOpen"
+                class="absolute top-0 left-0 size-full"
+              ></div>
               <div
                 :class="[
                   'w-44 h-full flex items-center bg-white/[0.025] ring-1 rounded-md px-4 transition cursor-pointer',
@@ -356,7 +362,9 @@ onMounted(() => {
         <Container
           :class="[
             'overflow-hidden transition',
-            theme.grayscale ? 'focus-within:ring-white' : 'focus-within:ring-main',
+            theme.grayscale
+              ? 'focus-within:ring-white'
+              : 'focus-within:ring-main',
           ]"
         >
           <AutoTextarea

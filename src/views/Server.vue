@@ -91,7 +91,8 @@ const applyTime = () => {
 watch(
   [hourInput, minuteInput],
   () => {
-    if (parseInt(hourInput.value.replace(/\D/g, "")) > 23) hourInput.value = "23";
+    if (parseInt(hourInput.value.replace(/\D/g, "")) > 23)
+      hourInput.value = "23";
     if (parseInt(minuteInput.value.replace(/\D/g, "")) > 59)
       minuteInput.value = "59";
   },

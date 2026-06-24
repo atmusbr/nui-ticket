@@ -38,33 +38,63 @@ const style = computed(() => {
         :style="style"
       >
         <h3 class="text-base font-semibold">{{ def.Name }}</h3>
-        <p v-if="def.Description" class="text-white/50 text-xs mt-1" v-html="def.Description" />
+        <p
+          v-if="def.Description"
+          class="text-white/50 text-xs mt-1"
+          v-html="def.Description"
+        />
         <div class="border-t border-white/10 my-3" />
         <div class="text-xs space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-white/50">Quantidade:</span>
-            <span :class="theme.grayscale ? 'text-white' : 'text-main'" class="font-semibold">
+            <span
+              :class="theme.grayscale ? 'text-white' : 'text-main'"
+              class="font-semibold"
+            >
               x{{ entry.amount }}
             </span>
           </div>
-          <div v-if="def.Weight != null" class="flex items-center justify-between gap-2">
+          <div
+            v-if="def.Weight != null"
+            class="flex items-center justify-between gap-2"
+          >
             <span class="text-white/50">Peso:</span>
-            <span>{{ new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(def.Weight) }} Kg</span>
+            <span
+              >{{
+                new Intl.NumberFormat("pt-BR", {
+                  maximumFractionDigits: 3,
+                }).format(def.Weight)
+              }}
+              Kg</span
+            >
           </div>
-          <div v-if="def.Economy" class="flex items-center justify-between gap-2">
+          <div
+            v-if="def.Economy"
+            class="flex items-center justify-between gap-2"
+          >
             <span class="text-white/50">Valor:</span>
-            <span :class="theme.grayscale ? 'text-white' : 'text-main'" class="font-semibold">
-              {{ theme.currency ?? "R$" }}{{ def.Economy.toLocaleString("pt-BR") }}
+            <span
+              :class="theme.grayscale ? 'text-white' : 'text-main'"
+              class="font-semibold"
+            >
+              {{ theme.currency ?? "R$"
+              }}{{ def.Economy.toLocaleString("pt-BR") }}
             </span>
           </div>
-          <div v-if="def.Rarity && rarityNames[def.Rarity]" class="flex items-center justify-between gap-2">
+          <div
+            v-if="def.Rarity && rarityNames[def.Rarity]"
+            class="flex items-center justify-between gap-2"
+          >
             <span class="text-white/50">Raridade:</span>
-            <span :class="{
-              'text-common': def.Rarity === 'common',
-              'text-rare': def.Rarity === 'rare',
-              'text-epic': def.Rarity === 'epic',
-              'text-legendary': def.Rarity === 'legendary',
-            }">{{ rarityNames[def.Rarity] }}</span>
+            <span
+              :class="{
+                'text-common': def.Rarity === 'common',
+                'text-rare': def.Rarity === 'rare',
+                'text-epic': def.Rarity === 'epic',
+                'text-legendary': def.Rarity === 'legendary',
+              }"
+              >{{ rarityNames[def.Rarity] }}</span
+            >
           </div>
         </div>
       </div>

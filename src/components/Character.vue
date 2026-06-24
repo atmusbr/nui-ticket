@@ -81,10 +81,12 @@ const tooltipX = ref(0);
 const tooltipY = ref(0);
 
 const RARITY_RING = {
-  common: "ring-common/25 group-hover/card:ring-common/60 group-hover/card:bg-common/10",
+  common:
+    "ring-common/25 group-hover/card:ring-common/60 group-hover/card:bg-common/10",
   rare: "ring-rare/25 group-hover/card:ring-rare/60 group-hover/card:bg-rare/10",
   epic: "ring-epic/25 group-hover/card:ring-epic/60 group-hover/card:bg-epic/10",
-  legendary: "ring-legendary/25 group-hover/card:ring-legendary/60 group-hover/card:bg-legendary/10",
+  legendary:
+    "ring-legendary/25 group-hover/card:ring-legendary/60 group-hover/card:bg-legendary/10",
 };
 
 const RARITY_CORNER = {
@@ -126,7 +128,10 @@ function resetMarquee(el) {
 }
 
 const onCardEnter = (slot) => {
-  if (marqueeResetTimer !== null) { clearTimeout(marqueeResetTimer); marqueeResetTimer = null; }
+  if (marqueeResetTimer !== null) {
+    clearTimeout(marqueeResetTimer);
+    marqueeResetTimer = null;
+  }
   cardHoverSlot.value = slot;
   animateMarquee(itemNameRefs[slot]);
   animateMarquee(itemSubRefs[slot]);
@@ -135,7 +140,10 @@ const onCardEnter = (slot) => {
 const onCardLeave = (slot) => {
   resetMarquee(itemNameRefs[slot]);
   resetMarquee(itemSubRefs[slot]);
-  marqueeResetTimer = setTimeout(() => { cardHoverSlot.value = null; marqueeResetTimer = null; }, 300);
+  marqueeResetTimer = setTimeout(() => {
+    cardHoverSlot.value = null;
+    marqueeResetTimer = null;
+  }, 300);
 };
 
 const onImgEnter = (e, entry) => {
@@ -145,7 +153,9 @@ const onImgEnter = (e, entry) => {
   tooltipEntry.value = entry;
   tooltipShow.value = true;
 };
-const onImgLeave = () => { tooltipShow.value = false; };
+const onImgLeave = () => {
+  tooltipShow.value = false;
+};
 
 const inventoryList = computed(() =>
   Object.entries(inventory.value)
@@ -156,7 +166,9 @@ const inventoryList = computed(() =>
     .filter(
       (e) =>
         !inventorySearch.value ||
-        (e.info?.Name ?? e.item).toLowerCase().includes(inventorySearch.value.toLowerCase()) ||
+        (e.info?.Name ?? e.item)
+          .toLowerCase()
+          .includes(inventorySearch.value.toLowerCase()) ||
         e.item.toLowerCase().includes(inventorySearch.value.toLowerCase()),
     )
     .sort((a, b) => a.slot - b.slot),
@@ -294,7 +306,12 @@ const toggleAddItem = (v) => {
 };
 const addItem = () => {
   const amount = parseInt(addItemAmount.value);
-  if (!busy.value && character.value && addItemName.value.trim() && amount > 0) {
+  if (
+    !busy.value &&
+    character.value &&
+    addItemName.value.trim() &&
+    amount > 0
+  ) {
     busy.value = true;
     fetchNui("AddItem", {
       Passport: character.value.Passport,
@@ -303,10 +320,14 @@ const addItem = () => {
     })
       .then((ok) => {
         if (ok) {
-          const nextSlot = Math.max(-1, ...Object.keys(inventory.value).map(Number)) + 1;
+          const nextSlot =
+            Math.max(-1, ...Object.keys(inventory.value).map(Number)) + 1;
           inventory.value = {
             ...inventory.value,
-            [nextSlot]: { item: addItemName.value.trim().toLowerCase(), amount },
+            [nextSlot]: {
+              item: addItemName.value.trim().toLowerCase(),
+              amount,
+            },
           };
         }
       })
@@ -347,7 +368,12 @@ const toggleAddVehicle = (v) => {
   addVehicleDialog.value = v;
 };
 const addVehicle = () => {
-  if (!busy.value && character.value && addVehiclePlate.value.trim() && addVehicleModel.value.trim()) {
+  if (
+    !busy.value &&
+    character.value &&
+    addVehiclePlate.value.trim() &&
+    addVehicleModel.value.trim()
+  ) {
     busy.value = true;
     fetchNui("AddVehicle", {
       Passport: character.value.Passport,
@@ -748,7 +774,9 @@ watch(
             <Discord class="size-4 min-w-4" />
             <p class="text-white/50">
               Discord ID:
-              <span class="font-semibold text-white">{{ character.Discord }}</span>
+              <span class="font-semibold text-white">{{
+                character.Discord
+              }}</span>
             </p>
             <button
               v-tooltip="copied[1] ? 'Copiado!' : 'Copiar'"
@@ -767,8 +795,12 @@ watch(
               class="size-4 min-w-4"
             />
             <p class="text-white/50">
-              {{ settings.baseMode === "steam" ? "Steam ID" : "Rockstar license" }}:
-              <span class="font-semibold text-white">{{ character.License }}</span>
+              {{
+                settings.baseMode === "steam" ? "Steam ID" : "Rockstar license"
+              }}:
+              <span class="font-semibold text-white">{{
+                character.License
+              }}</span>
             </p>
             <button
               v-tooltip="copied[2] ? 'Copiado!' : 'Copiar'"
@@ -947,15 +979,25 @@ watch(
                   @mouseenter="onCardEnter(entry.slot)"
                   @mouseleave="onCardLeave(entry.slot)"
                 >
-                  <div class="flex items-center justify-between gap-1 text-xs text-white/30">
-                    <span v-if="entry.info?.Type" class="bg-white/10 rounded px-2 py-0.5 truncate text-white/50">{{ entry.info.Type }}</span>
-                    <span class="ml-auto font-mono shrink-0">#{{ entry.slot }}</span>
+                  <div
+                    class="flex items-center justify-between gap-1 text-xs text-white/30"
+                  >
+                    <span
+                      v-if="entry.info?.Type"
+                      class="bg-white/10 rounded px-2 py-0.5 truncate text-white/50"
+                      >{{ entry.info.Type }}</span
+                    >
+                    <span class="ml-auto font-mono shrink-0"
+                      >#{{ entry.slot }}</span
+                    >
                   </div>
 
                   <div
                     :class="[
                       'relative mx-auto size-14 rounded-lg bg-white/5 ring-1 flex items-center justify-center overflow-hidden transition',
-                      entry.info?.Rarity && RARITY_RING[entry.info.Rarity] ? RARITY_RING[entry.info.Rarity] : 'ring-white/10 group-hover/card:ring-white/20',
+                      entry.info?.Rarity && RARITY_RING[entry.info.Rarity]
+                        ? RARITY_RING[entry.info.Rarity]
+                        : 'ring-white/10 group-hover/card:ring-white/20',
                     ]"
                     @mouseenter="onImgEnter($event, entry)"
                     @mouseleave="onImgLeave"
@@ -970,28 +1012,59 @@ watch(
                     <Corner
                       :class="[
                         'absolute bottom-0 right-0 z-0 size-4 opacity-40 group-hover/card:opacity-80 transition-opacity',
-                        entry.info?.Rarity && RARITY_CORNER[entry.info.Rarity] ? RARITY_CORNER[entry.info.Rarity] : 'text-transparent',
+                        entry.info?.Rarity && RARITY_CORNER[entry.info.Rarity]
+                          ? RARITY_CORNER[entry.info.Rarity]
+                          : 'text-transparent',
                       ]"
                     />
                   </div>
 
                   <div class="text-center leading-tight overflow-hidden">
                     <p
-                      :ref="(el) => { if (el) itemNameRefs[entry.slot] = el }"
-                      :class="['text-sm font-semibold', cardHoverSlot === entry.slot ? 'whitespace-nowrap' : 'truncate']"
-                    >{{ entry.info?.Name ?? entry.item }}</p>
+                      :ref="
+                        (el) => {
+                          if (el) itemNameRefs[entry.slot] = el;
+                        }
+                      "
+                      :class="[
+                        'text-sm font-semibold',
+                        cardHoverSlot === entry.slot
+                          ? 'whitespace-nowrap'
+                          : 'truncate',
+                      ]"
+                      >{{ entry.info?.Name ?? entry.item }}</p
+                    >
                     <p
                       v-if="entry.info?.Name"
-                      :ref="(el) => { if (el) itemSubRefs[entry.slot] = el }"
-                      :class="['text-xs text-white/30', cardHoverSlot === entry.slot ? 'whitespace-nowrap' : 'truncate']"
-                    >{{ entry.item }}</p>
+                      :ref="
+                        (el) => {
+                          if (el) itemSubRefs[entry.slot] = el;
+                        }
+                      "
+                      :class="[
+                        'text-xs text-white/30',
+                        cardHoverSlot === entry.slot
+                          ? 'whitespace-nowrap'
+                          : 'truncate',
+                      ]"
+                      >{{ entry.item }}</p
+                    >
                   </div>
 
                   <div class="flex items-center justify-between gap-1 mt-auto">
-                    <span :class="['text-sm font-bold', theme.grayscale ? 'text-white' : 'text-main']">
+                    <span
+                      :class="[
+                        'text-sm font-bold',
+                        theme.grayscale ? 'text-white' : 'text-main',
+                      ]"
+                    >
                       x{{ entry.amount }}
                     </span>
-                    <span v-if="entry.info?.Weight" class="text-xs text-white/40">{{ entry.info.Weight }}kg</span>
+                    <span
+                      v-if="entry.info?.Weight"
+                      class="text-xs text-white/40"
+                      >{{ entry.info.Weight }}kg</span
+                    >
                     <button
                       v-if="settings.permissions.Characters.Inventory?.Remove"
                       v-tooltip="'Remover item'"
@@ -1041,7 +1114,9 @@ watch(
                 <Plus class="size-4" />
               </button>
             </div>
-            <div class="flex-1 overflow-hidden overflow-y-auto scrollbar-hide space-y-2">
+            <div
+              class="flex-1 overflow-hidden overflow-y-auto scrollbar-hide space-y-2"
+            >
               <Empty
                 v-if="filteredVehicles.length <= 0"
                 text="Nenhum veículo encontrado."
@@ -1089,7 +1164,10 @@ watch(
                     <Garage class="size-4" />
                   </button>
                   <button
-                    v-if="settings.permissions.Characters.Vehicles?.ReleaseImpound && vehicle.Impound"
+                    v-if="
+                      settings.permissions.Characters.Vehicles
+                        ?.ReleaseImpound && vehicle.Impound
+                    "
                     v-tooltip="'Desapreender'"
                     class="size-8 flex items-center justify-center rounded-md text-white/30 hover:text-green-400 hover:bg-green-500/10 transition-colors"
                     @click="toggleReleaseImpound(true, vehicle)"
@@ -1135,8 +1213,7 @@ watch(
             <div>
               <p class="text-xs text-white/50">Dinheiro no banco</p>
               <p class="text-lg font-semibold">
-                {{ theme.currency
-                }}{{ format(character.Bank) }}
+                {{ theme.currency }}{{ format(character.Bank) }}
               </p>
             </div>
             <input
@@ -1228,7 +1305,10 @@ watch(
       @close="groupsDialog = false"
       @confirm="groupsDialog = false"
     >
-      <div v-if="!character?.Groups || character?.Groups.length <= 0" class="w-full h-52">
+      <div
+        v-if="!character?.Groups || character?.Groups.length <= 0"
+        class="w-full h-52"
+      >
         <Empty text="Esse jogador não faz parte de nenhum grupo." />
       </div>
       <div
@@ -1323,7 +1403,9 @@ watch(
       <div
         :class="[
           'mt-2 mx-auto py-2 px-4 flex items-center justify-center gap-2 text-white/75 text-center ring-1 rounded-md text-sm',
-          theme.grayscale ? 'ring-white/50 bg-white/10' : 'ring-main/50 bg-main/20',
+          theme.grayscale
+            ? 'ring-white/50 bg-white/10'
+            : 'ring-main/50 bg-main/20',
         ]"
       >
         <Warning class="size-4" />
@@ -1374,13 +1456,19 @@ watch(
     >
       <p class="text-center text-white/50">
         Deseja remover
-        <span class="text-white font-semibold">{{ selectedItem?.info?.Name ?? selectedItem?.item }}</span>
-        (x{{ selectedItem?.amount }}) do slot <span class="font-mono text-white">#{{ selectedItem?.slot }}</span>?
+        <span class="text-white font-semibold">{{
+          selectedItem?.info?.Name ?? selectedItem?.item
+        }}</span>
+        (x{{ selectedItem?.amount }}) do slot
+        <span class="font-mono text-white">#{{ selectedItem?.slot }}</span
+        >?
       </p>
       <div
         :class="[
           'mt-2 mx-auto py-2 px-4 flex items-center justify-center gap-2 text-white/75 text-center ring-1 rounded-md text-sm',
-          theme.grayscale ? 'ring-white/50 bg-white/10' : 'ring-main/50 bg-main/20',
+          theme.grayscale
+            ? 'ring-white/50 bg-white/10'
+            : 'ring-main/50 bg-main/20',
         ]"
       >
         <Warning class="size-4" />
@@ -1457,7 +1545,9 @@ watch(
       <div
         :class="[
           'mt-2 mx-auto py-2 px-4 flex items-center justify-center gap-2 text-white/75 text-center ring-1 rounded-md text-sm',
-          theme.grayscale ? 'ring-white/50 bg-white/10' : 'ring-main/50 bg-main/20',
+          theme.grayscale
+            ? 'ring-white/50 bg-white/10'
+            : 'ring-main/50 bg-main/20',
         ]"
       >
         <Warning class="size-4" />

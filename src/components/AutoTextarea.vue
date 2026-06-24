@@ -13,7 +13,9 @@ const emit = defineEmits(["update:modelValue"]);
 const editableRef = ref(null);
 const focused = ref(false);
 
-const isEmpty = computed(() => !props.modelValue || props.modelValue.trim() === "");
+const isEmpty = computed(
+  () => !props.modelValue || props.modelValue.trim() === "",
+);
 const length = computed(() => props.modelValue.length);
 const nearMax = computed(() => length.value >= 0.9 * props.maxLength);
 
@@ -60,7 +62,8 @@ watch(
   () => props.modelValue,
   (v) => {
     if (!editableRef.value) return;
-    if ((editableRef.value.innerText || "") !== v) editableRef.value.innerText = v;
+    if ((editableRef.value.innerText || "") !== v)
+      editableRef.value.innerText = v;
   },
 );
 

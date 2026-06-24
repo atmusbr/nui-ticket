@@ -10,9 +10,15 @@ export default defineConfig({
     extensions: [".mjs", ".js", ".mts", ".ts", ".jsx", ".tsx", ".json", ".vue"],
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
-      "@components": fileURLToPath(new URL("./src/components", import.meta.url)),
-      "@composables": fileURLToPath(new URL("./src/composables", import.meta.url)),
-      "@directives": fileURLToPath(new URL("./src/directives", import.meta.url)),
+      "@components": fileURLToPath(
+        new URL("./src/components", import.meta.url),
+      ),
+      "@composables": fileURLToPath(
+        new URL("./src/composables", import.meta.url),
+      ),
+      "@directives": fileURLToPath(
+        new URL("./src/directives", import.meta.url),
+      ),
       "@icons": fileURLToPath(new URL("./src/icons", import.meta.url)),
       "@router": fileURLToPath(new URL("./src/router", import.meta.url)),
       "@stores": fileURLToPath(new URL("./src/stores", import.meta.url)),

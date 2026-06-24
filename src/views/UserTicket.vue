@@ -54,7 +54,8 @@ const ticket = ref({
 });
 const messagesRef = ref(null);
 const ticketId = parseInt(
-  (Array.isArray(route.params.id) ? route.params.id[0] : route.params.id) || "0",
+  (Array.isArray(route.params.id) ? route.params.id[0] : route.params.id) ||
+    "0",
 );
 
 const cooldownEnd = ref(0);
@@ -63,7 +64,9 @@ const cooldownRemaining = ref(0);
 
 const updateCooldown = () => {
   if (cooldownEnd.value > Date.now())
-    cooldownRemaining.value = Math.ceil((cooldownEnd.value - Date.now()) / 1000);
+    cooldownRemaining.value = Math.ceil(
+      (cooldownEnd.value - Date.now()) / 1000,
+    );
   else {
     cooldownRemaining.value = 0;
     if (cooldownInterval.value !== null) {
@@ -97,7 +100,10 @@ const sortedMessages = computed(() =>
         );
         return {
           ...msg,
-          Author: { ...msg.Author, Name: member ? member.Name : "Desconhecido" },
+          Author: {
+            ...msg.Author,
+            Name: member ? member.Name : "Desconhecido",
+          },
         };
       }
       return msg;
@@ -262,7 +268,9 @@ onMounted(() => {
           <Container
             class="py-3 px-4 text-white/50 text-sm flex items-center justify-between gap-4"
           >
-            <p>Assunto: <span class="text-white">{{ ticket.subject }}</span></p>
+            <p
+              >Assunto: <span class="text-white">{{ ticket.subject }}</span></p
+            >
           </Container>
           <Container class="flex-1 overflow-hidden">
             <div
@@ -270,7 +278,9 @@ onMounted(() => {
               @scroll="onScroll"
               :class="[
                 'h-full overflow-y-auto space-y-2 py-4',
-                theme.grayscale ? 'scrollbar-custom-grayscale' : 'scrollbar-custom',
+                theme.grayscale
+                  ? 'scrollbar-custom-grayscale'
+                  : 'scrollbar-custom',
               ]"
             >
               <div
@@ -291,7 +301,10 @@ onMounted(() => {
               <div
                 v-for="msg in sortedMessages"
                 :key="msg.Id"
-                :class="['py-2 px-4', msg.Type === 'System' ? 'bg-main/10' : '']"
+                :class="[
+                  'py-2 px-4',
+                  msg.Type === 'System' ? 'bg-main/10' : '',
+                ]"
               >
                 <div
                   :class="[
@@ -308,7 +321,9 @@ onMounted(() => {
                       'size-10 min-w-10 rounded-md overflow-hidden',
                       msg.Type === 'System'
                         ? 'flex items-center justify-center ' +
-                          (theme.grayscale ? 'bg-white text-from' : 'bg-main text-mainText')
+                          (theme.grayscale
+                            ? 'bg-white text-from'
+                            : 'bg-main text-mainText')
                         : '',
                     ]"
                   >
@@ -346,13 +361,17 @@ onMounted(() => {
                         v-if="msg.Type === 'User' && msg.Author.Staff"
                         :class="[
                           'font-semibold rounded px-1.5 text-2xs',
-                          theme.grayscale ? 'bg-white text-from' : 'bg-main text-mainText',
+                          theme.grayscale
+                            ? 'bg-white text-from'
+                            : 'bg-main text-mainText',
                         ]"
                       >
                         STAFF
                       </p>
                       <div class="size-1 bg-white/50 rounded-full"></div>
-                      <p class="text-white/50">{{ formatDate(msg.CreatedAt) }}</p>
+                      <p class="text-white/50">{{
+                        formatDate(msg.CreatedAt)
+                      }}</p>
                     </div>
                     <div
                       :class="[
@@ -377,7 +396,9 @@ onMounted(() => {
                 class="!duration-200 absolute bottom-full left-0 flex items-center gap-1 text-white/50"
               >
                 <Clock class="size-2.5" />
-                <p class="text-2xs">{{ formatTime(cooldownRemaining, true) }}</p>
+                <p class="text-2xs">{{
+                  formatTime(cooldownRemaining, true)
+                }}</p>
               </div>
             </Transition>
             <Container
@@ -424,17 +445,24 @@ onMounted(() => {
               <Discord class="size-4 min-w-4" />
               <p class="text-white/50 truncate">
                 Discord ID:
-                <span class="font-semibold text-white">{{ ticket.author.Discord }}</span>
+                <span class="font-semibold text-white">{{
+                  ticket.author.Discord
+                }}</span>
               </p>
               <button
                 v-tooltip="copied[1] ? 'Copiado!' : 'Copiar'"
                 :class="[
                   'size-5 flex items-center justify-center transition-colors',
-                  copied[1] ? 'text-green-500' : 'text-white/50 hover:text-white',
+                  copied[1]
+                    ? 'text-green-500'
+                    : 'text-white/50 hover:text-white',
                 ]"
                 @click="copy('1', ticket.author.Discord)"
               >
-                <component :is="copied[1] ? CheckCircle : Copy" class="size-4" />
+                <component
+                  :is="copied[1] ? CheckCircle : Copy"
+                  class="size-4"
+                />
               </button>
             </div>
             <div class="flex items-center gap-2 text-sm">
@@ -443,18 +471,29 @@ onMounted(() => {
                 class="size-4 min-w-4"
               />
               <p class="text-white/50 truncate">
-                {{ settings.baseMode === "steam" ? "Steam ID" : "Rockstar License" }}:
-                <span class="font-semibold text-white">{{ ticket.author.License }}</span>
+                {{
+                  settings.baseMode === "steam"
+                    ? "Steam ID"
+                    : "Rockstar License"
+                }}:
+                <span class="font-semibold text-white">{{
+                  ticket.author.License
+                }}</span>
               </p>
               <button
                 v-tooltip="copied[2] ? 'Copiado!' : 'Copiar'"
                 :class="[
                   'size-5 flex items-center justify-center transition-colors',
-                  copied[2] ? 'text-green-500' : 'text-white/50 hover:text-white',
+                  copied[2]
+                    ? 'text-green-500'
+                    : 'text-white/50 hover:text-white',
                 ]"
                 @click="copy('2', ticket.author.License)"
               >
-                <component :is="copied[2] ? CheckCircle : Copy" class="size-4" />
+                <component
+                  :is="copied[2] ? CheckCircle : Copy"
+                  class="size-4"
+                />
               </button>
             </div>
           </Container>
@@ -486,16 +525,22 @@ onMounted(() => {
             <div class="flex items-center gap-2 text-sm">
               <p class="truncate">
                 Categoria:
-                <span class="font-semibold text-white">{{ ticket.category }}</span>
+                <span class="font-semibold text-white">{{
+                  ticket.category
+                }}</span>
               </p>
             </div>
             <p>
               Data de abertura:
-              <span class="font-semibold text-white">{{ formatDate(ticket.createdAt) }}</span>
+              <span class="font-semibold text-white">{{
+                formatDate(ticket.createdAt)
+              }}</span>
             </p>
             <p v-if="ticket.closedAt">
               Data de fechamento:
-              <span class="font-semibold text-white">{{ formatDate(ticket.closedAt) }}</span>
+              <span class="font-semibold text-white">{{
+                formatDate(ticket.closedAt)
+              }}</span>
             </p>
             <p v-if="ticket.assumed">
               Assumido por:
@@ -515,7 +560,9 @@ onMounted(() => {
       @close="toggleParticipants(false)"
       @confirm="toggleParticipants(false)"
     >
-      <div class="space-y-2 max-h-96 overflow-hidden overflow-y-auto scrollbar-hide">
+      <div
+        class="space-y-2 max-h-96 overflow-hidden overflow-y-auto scrollbar-hide"
+      >
         <Container
           v-for="(member, index) in ticket.members
             .filter((m) => m.Participant)

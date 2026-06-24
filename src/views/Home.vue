@@ -57,11 +57,16 @@ const availableGroups = computed(() =>
 );
 const addGroupHierarchies = computed(() =>
   addGroupValue.value && theme.value.groups?.[addGroupValue.value]?.Hierarchy
-    ? theme.value.groups[addGroupValue.value].Hierarchy.map((h, i) => ({ Label: h, Value: i + 1 }))
+    ? theme.value.groups[addGroupValue.value].Hierarchy.map((h, i) => ({
+        Label: h,
+        Value: i + 1,
+      }))
     : [],
 );
 
-watch(addGroupValue, () => { addGroupHierarchy.value = null; });
+watch(addGroupValue, () => {
+  addGroupHierarchy.value = null;
+});
 
 const staffMessages = ref([]);
 const chatInput = ref("");
@@ -70,7 +75,8 @@ const messagesEl = ref(null);
 
 const scrollToBottom = () => {
   nextTick(() => {
-    if (messagesEl.value) messagesEl.value.scrollTop = messagesEl.value.scrollHeight;
+    if (messagesEl.value)
+      messagesEl.value.scrollTop = messagesEl.value.scrollHeight;
   });
 };
 
@@ -89,9 +95,19 @@ const staffTotal = computed(() => data.value?.StaffTotal ?? null);
 const recentTickets = computed(() => data.value?.RecentTickets ?? []);
 const ticketIndex = ref(0);
 const ticketDir = ref(1);
-const currentTicket = computed(() => recentTickets.value[ticketIndex.value] ?? null);
-const ticketPrev = () => { ticketDir.value = -1; ticketIndex.value = (ticketIndex.value - 1 + recentTickets.value.length) % recentTickets.value.length; };
-const ticketNext = () => { ticketDir.value = 1; ticketIndex.value = (ticketIndex.value + 1) % recentTickets.value.length; };
+const currentTicket = computed(
+  () => recentTickets.value[ticketIndex.value] ?? null,
+);
+const ticketPrev = () => {
+  ticketDir.value = -1;
+  ticketIndex.value =
+    (ticketIndex.value - 1 + recentTickets.value.length) %
+    recentTickets.value.length;
+};
+const ticketNext = () => {
+  ticketDir.value = 1;
+  ticketIndex.value = (ticketIndex.value + 1) % recentTickets.value.length;
+};
 
 const groupList = computed(() =>
   Object.entries(theme.value.groups ?? {})
@@ -110,47 +126,68 @@ const quickActions = computed(() => [
     icon: Megaphone,
     label: "Anunciar",
     allowed: settings.permissions.Home?.Announce,
-    action: () => { announceDialog.value = true; },
+    action: () => {
+      announceDialog.value = true;
+    },
   },
   {
     icon: Users,
     label: "Curar todos",
     allowed: settings.permissions.Home?.HealAll,
-    action: () => { healAllDialog.value = true; },
+    action: () => {
+      healAllDialog.value = true;
+    },
   },
   {
     icon: Revive,
     label: "Reviver todos",
     allowed: settings.permissions.Home?.ReviveAll,
-    action: () => { reviveAllDialog.value = true; },
+    action: () => {
+      reviveAllDialog.value = true;
+    },
   },
   {
     icon: Car,
     label: "Limpar veículos",
     allowed: settings.permissions.Home?.ClearVehicles,
-    action: () => { clearVehiclesDialog.value = true; },
+    action: () => {
+      clearVehiclesDialog.value = true;
+    },
   },
   {
     icon: NoSymbol,
     label: "Expulsar todos",
     allowed: settings.permissions.Home?.KickAll,
-    action: () => { kickAllDialog.value = true; kickAllReason.value = ""; },
+    action: () => {
+      kickAllDialog.value = true;
+      kickAllReason.value = "";
+    },
   },
   {
     icon: Car,
     label: "Spawn veículo",
     allowed: settings.permissions.Home?.SpawnVehicle,
-    action: () => { spawnVehDialog.value = true; spawnVehModel.value = ""; },
+    action: () => {
+      spawnVehDialog.value = true;
+      spawnVehModel.value = "";
+    },
   },
   {
     icon: Shield,
     label: "Adicionar grupo",
     allowed: settings.permissions.Home?.AddGroup,
-    action: () => { addGroupDialog.value = true; addGroupPassport.value = ""; addGroupValue.value = ""; addGroupHierarchy.value = null; },
+    action: () => {
+      addGroupDialog.value = true;
+      addGroupPassport.value = "";
+      addGroupValue.value = "";
+      addGroupHierarchy.value = null;
+    },
   },
 ]);
 
-const visibleActions = computed(() => quickActions.value.filter((a) => a.allowed));
+const visibleActions = computed(() =>
+  quickActions.value.filter((a) => a.allowed),
+);
 
 const sendAnnounce = () => {
   if (!announceText.value.trim() || announceBusy.value) return;
@@ -158,7 +195,11 @@ const sendAnnounce = () => {
   fetchNui("Announce", { Message: announceText.value.trim() })
     .then((ok) => {
       if (ok) {
-        notify({ type: "verde", title: "Anúncio", text: "Mensagem enviada a todos." });
+        notify({
+          type: "verde",
+          title: "Anúncio",
+          text: "Mensagem enviada a todos.",
+        });
         announceDialog.value = false;
         announceText.value = "";
       }
@@ -171,7 +212,12 @@ const doHealAll = () => {
   actionBusy.value = true;
   fetchNui("HealAll")
     .then((ok) => {
-      if (ok) notify({ type: "verde", title: "Curar todos", text: "Todos os jogadores foram curados." });
+      if (ok)
+        notify({
+          type: "verde",
+          title: "Curar todos",
+          text: "Todos os jogadores foram curados.",
+        });
       healAllDialog.value = false;
     })
     .finally(() => (actionBusy.value = false));
@@ -182,7 +228,12 @@ const doReviveAll = () => {
   actionBusy.value = true;
   fetchNui("ReviveAll")
     .then((ok) => {
-      if (ok) notify({ type: "verde", title: "Reviver todos", text: "Todos os jogadores foram revividos." });
+      if (ok)
+        notify({
+          type: "verde",
+          title: "Reviver todos",
+          text: "Todos os jogadores foram revividos.",
+        });
       reviveAllDialog.value = false;
     })
     .finally(() => (actionBusy.value = false));
@@ -193,7 +244,12 @@ const doClearVehicles = () => {
   actionBusy.value = true;
   fetchNui("ClearVehicles")
     .then((ok) => {
-      if (ok) notify({ type: "verde", title: "Veículos removidos", text: "Todos os veículos foram despawnados." });
+      if (ok)
+        notify({
+          type: "verde",
+          title: "Veículos removidos",
+          text: "Todos os veículos foram despawnados.",
+        });
       clearVehiclesDialog.value = false;
     })
     .finally(() => (actionBusy.value = false));
@@ -202,9 +258,16 @@ const doClearVehicles = () => {
 const doKickAll = () => {
   if (actionBusy.value) return;
   actionBusy.value = true;
-  fetchNui("KickAll", { Reason: kickAllReason.value.trim() || "Expulso pelo staff." })
+  fetchNui("KickAll", {
+    Reason: kickAllReason.value.trim() || "Expulso pelo staff.",
+  })
     .then((ok) => {
-      if (ok) notify({ type: "amarelo", title: "Expulsar todos", text: "Todos os jogadores foram expulsos." });
+      if (ok)
+        notify({
+          type: "amarelo",
+          title: "Expulsar todos",
+          text: "Todos os jogadores foram expulsos.",
+        });
       kickAllDialog.value = false;
     })
     .finally(() => (actionBusy.value = false));
@@ -215,14 +278,25 @@ const doSpawnVeh = () => {
   actionBusy.value = true;
   fetchNui("SpawnVehicle", { Model: spawnVehModel.value.trim() })
     .then((ok) => {
-      if (ok) notify({ type: "verde", title: "Veículo spawnado", text: `"${spawnVehModel.value.trim()}" foi spawnado.` });
+      if (ok)
+        notify({
+          type: "verde",
+          title: "Veículo spawnado",
+          text: `"${spawnVehModel.value.trim()}" foi spawnado.`,
+        });
       spawnVehDialog.value = false;
     })
     .finally(() => (actionBusy.value = false));
 };
 
 const doAddGroup = () => {
-  if (actionBusy.value || !addGroupPassport.value.trim() || !addGroupValue.value || !addGroupHierarchy.value) return;
+  if (
+    actionBusy.value ||
+    !addGroupPassport.value.trim() ||
+    !addGroupValue.value ||
+    !addGroupHierarchy.value
+  )
+    return;
   actionBusy.value = true;
   fetchNui("AddGroup", {
     Passport: Number(addGroupPassport.value.trim()),
@@ -230,7 +304,12 @@ const doAddGroup = () => {
     Hierarchy: addGroupHierarchy.value,
   })
     .then((ok) => {
-      if (ok) notify({ type: "verde", title: "Grupo adicionado", text: `Grupo "${addGroupValue.value}" adicionado.` });
+      if (ok)
+        notify({
+          type: "verde",
+          title: "Grupo adicionado",
+          text: `Grupo "${addGroupValue.value}" adicionado.`,
+        });
       addGroupDialog.value = false;
     })
     .finally(() => (actionBusy.value = false));
@@ -260,14 +339,20 @@ function resetMarquee(el) {
 }
 
 const onActionEnter = (label) => {
-  if (actionResetTimer !== null) { clearTimeout(actionResetTimer); actionResetTimer = null; }
+  if (actionResetTimer !== null) {
+    clearTimeout(actionResetTimer);
+    actionResetTimer = null;
+  }
   actionHover.value = label;
   animateMarquee(actionLabelRefs[label]);
 };
 
 const onActionLeave = (label) => {
   resetMarquee(actionLabelRefs[label]);
-  actionResetTimer = setTimeout(() => { actionHover.value = null; actionResetTimer = null; }, 300);
+  actionResetTimer = setTimeout(() => {
+    actionHover.value = null;
+    actionResetTimer = null;
+  }, 300);
 };
 
 const sendChatMessage = () => {
@@ -291,11 +376,17 @@ const sendChatMessage = () => {
 };
 
 const onChatKeydown = (e) => {
-  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChatMessage(); }
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendChatMessage();
+  }
 };
 
 onMounted(() => {
-  if (!settings.admin) { router.push({ name: "Blank" }); return; }
+  if (!settings.admin) {
+    router.push({ name: "Blank" });
+    return;
+  }
   fetchNui("Home")
     .then((res) => {
       if (res) {
@@ -315,15 +406,23 @@ onMounted(() => {
     <Loading v-if="loading" text="Carregando..." class="flex-1" />
 
     <div v-else class="flex-1 overflow-hidden flex gap-4">
-
       <!-- Coluna esquerda -->
       <div class="flex-1 flex flex-col gap-4 overflow-hidden min-w-0">
-
         <!-- Stats -->
         <div class="grid grid-cols-3 gap-4 shrink-0">
           <Container class="flex items-center gap-4 px-5 py-4">
-            <div :class="['p-2.5 rounded-xl shrink-0', theme.grayscale ? 'bg-white/10' : 'bg-main/10']">
-              <Users :class="['size-4', theme.grayscale ? 'text-white/60' : 'text-main']" />
+            <div
+              :class="[
+                'p-2.5 rounded-xl shrink-0',
+                theme.grayscale ? 'bg-white/10' : 'bg-main/10',
+              ]"
+            >
+              <Users
+                :class="[
+                  'size-4',
+                  theme.grayscale ? 'text-white/60' : 'text-main',
+                ]"
+              />
             </div>
             <div class="min-w-0">
               <p class="text-2xl font-bold">{{ fmt(playersOnline) }}</p>
@@ -331,8 +430,18 @@ onMounted(() => {
             </div>
           </Container>
           <Container class="flex items-center gap-4 px-5 py-4">
-            <div :class="['p-2.5 rounded-xl shrink-0', theme.grayscale ? 'bg-white/10' : 'bg-main/10']">
-              <Crown :class="['size-4', theme.grayscale ? 'text-white/60' : 'text-main']" />
+            <div
+              :class="[
+                'p-2.5 rounded-xl shrink-0',
+                theme.grayscale ? 'bg-white/10' : 'bg-main/10',
+              ]"
+            >
+              <Crown
+                :class="[
+                  'size-4',
+                  theme.grayscale ? 'text-white/60' : 'text-main',
+                ]"
+              />
             </div>
             <div class="min-w-0">
               <p class="text-2xl font-bold">{{ fmt(staffOnline) }}</p>
@@ -340,8 +449,18 @@ onMounted(() => {
             </div>
           </Container>
           <Container class="flex items-center gap-4 px-5 py-4">
-            <div :class="['p-2.5 rounded-xl shrink-0', theme.grayscale ? 'bg-white/10' : 'bg-main/10']">
-              <Ticket :class="['size-4', theme.grayscale ? 'text-white/60' : 'text-main']" />
+            <div
+              :class="[
+                'p-2.5 rounded-xl shrink-0',
+                theme.grayscale ? 'bg-white/10' : 'bg-main/10',
+              ]"
+            >
+              <Ticket
+                :class="[
+                  'size-4',
+                  theme.grayscale ? 'text-white/60' : 'text-main',
+                ]"
+              />
             </div>
             <div class="min-w-0">
               <p class="text-2xl font-bold">{{ fmt(ticketsOpen) }}</p>
@@ -351,36 +470,72 @@ onMounted(() => {
         </div>
 
         <!-- Grupos -->
-        <Container class="flex-1 overflow-hidden flex flex-col gap-3 p-4 min-h-0">
-          <p class="text-xs font-semibold text-white/40 uppercase tracking-widest px-1">Jogadores por grupo</p>
-          <Empty v-if="groupList.length === 0" text="Nenhum grupo configurado." class="flex-1" />
-          <div v-else class="flex-1 overflow-y-auto scrollbar-hide grid grid-cols-4 gap-2.5 content-start">
+        <Container
+          class="flex-1 overflow-hidden flex flex-col gap-3 p-4 min-h-0"
+        >
+          <p
+            class="text-xs font-semibold text-white/40 uppercase tracking-widest px-1"
+            >Jogadores por grupo</p
+          >
+          <Empty
+            v-if="groupList.length === 0"
+            text="Nenhum grupo configurado."
+            class="flex-1"
+          />
+          <div
+            v-else
+            class="flex-1 overflow-y-auto scrollbar-hide grid grid-cols-4 gap-2.5 content-start"
+          >
             <Container
               v-for="g in groupList"
               :key="g.key"
-              :class="['flex flex-col gap-2 p-4 transition-colors', g.online > 0 ? 'ring-main/20' : '']"
+              :class="[
+                'flex flex-col gap-2 p-4 transition-colors',
+                g.online > 0 ? 'ring-main/20' : '',
+              ]"
             >
               <div class="flex items-center justify-between gap-1.5">
-                <p class="text-xs text-white/40 truncate leading-none">{{ g.name }}</p>
-                <div v-if="g.online > 0" :class="['size-1.5 rounded-full shrink-0 relative', theme.grayscale ? 'bg-white' : 'bg-main']">
-                  <div :class="['absolute top-0 left-0 size-full scale-150 rounded-full animate-ping', theme.grayscale ? 'bg-white/70' : 'bg-main/70']" />
+                <p class="text-xs text-white/40 truncate leading-none">{{
+                  g.name
+                }}</p>
+                <div
+                  v-if="g.online > 0"
+                  :class="[
+                    'size-1.5 rounded-full shrink-0 relative',
+                    theme.grayscale ? 'bg-white' : 'bg-main',
+                  ]"
+                >
+                  <div
+                    :class="[
+                      'absolute top-0 left-0 size-full scale-150 rounded-full animate-ping',
+                      theme.grayscale ? 'bg-white/70' : 'bg-main/70',
+                    ]"
+                  />
                 </div>
               </div>
               <p
                 :class="[
                   'text-2xl font-bold leading-none',
-                  g.online > 0 ? (theme.grayscale ? 'text-white' : 'text-main') : 'text-white/15',
+                  g.online > 0
+                    ? theme.grayscale
+                      ? 'text-white'
+                      : 'text-main'
+                    : 'text-white/15',
                 ]"
-              >{{ g.online }}</p>
+                >{{ g.online }}</p
+              >
               <p class="text-xs text-white/25 leading-none">
-                {{ g.total > 0 ? `/ ${g.total} total` : 'nenhum cadastrado' }}
+                {{ g.total > 0 ? `/ ${g.total} total` : "nenhum cadastrado" }}
               </p>
             </Container>
           </div>
         </Container>
 
         <!-- Ações rápidas (inferior esquerdo) -->
-        <div v-if="visibleActions.length > 0" class="grid grid-cols-7 gap-2 shrink-0">
+        <div
+          v-if="visibleActions.length > 0"
+          class="grid grid-cols-7 gap-2 shrink-0"
+        >
           <button
             v-for="a in visibleActions"
             :key="a.label"
@@ -389,48 +544,87 @@ onMounted(() => {
             @mouseleave="onActionLeave(a.label)"
             @click="a.action()"
           >
-            <component :is="a.icon" :class="['size-6 shrink-0', theme.grayscale ? 'text-white/50' : 'text-main']" />
+            <component
+              :is="a.icon"
+              :class="[
+                'size-6 shrink-0',
+                theme.grayscale ? 'text-white/50' : 'text-main',
+              ]"
+            />
             <span
-              :ref="(el) => { if (el) actionLabelRefs[a.label] = el }"
-              :class="['text-[11px] text-white/70 leading-tight', actionHover === a.label ? 'whitespace-nowrap' : 'truncate w-full text-center']"
-            >{{ a.label }}</span>
+              :ref="
+                (el) => {
+                  if (el) actionLabelRefs[a.label] = el;
+                }
+              "
+              :class="[
+                'text-[11px] text-white/70 leading-tight',
+                actionHover === a.label
+                  ? 'whitespace-nowrap'
+                  : 'truncate w-full text-center',
+              ]"
+              >{{ a.label }}</span
+            >
           </button>
         </div>
       </div>
 
       <!-- Coluna direita -->
       <div class="w-80 flex flex-col gap-4 overflow-hidden">
-
         <!-- Tickets recentes (superior direito) -->
         <Container
           v-if="settings.permissions.Tickets && recentTickets.length > 0"
           class="shrink-0 flex flex-col gap-3 p-4"
         >
           <div class="flex items-center justify-between px-1">
-            <p class="text-xs font-semibold text-white/40 uppercase tracking-widest">Tickets recentes</p>
+            <p
+              class="text-xs font-semibold text-white/40 uppercase tracking-widest"
+              >Tickets recentes</p
+            >
             <div class="flex items-center gap-2">
-              <span class="text-xs text-white/30">{{ ticketIndex + 1 }}/{{ recentTickets.length }}</span>
-              <button @click="ticketPrev" class="size-5 flex items-center justify-center rounded text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
+              <span class="text-xs text-white/30"
+                >{{ ticketIndex + 1 }}/{{ recentTickets.length }}</span
+              >
+              <button
+                @click="ticketPrev"
+                class="size-5 flex items-center justify-center rounded text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors"
+              >
                 <Left class="size-3" />
               </button>
-              <button @click="ticketNext" class="size-5 flex items-center justify-center rounded text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
+              <button
+                @click="ticketNext"
+                class="size-5 flex items-center justify-center rounded text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors"
+              >
                 <Right class="size-3" />
               </button>
             </div>
           </div>
           <div class="overflow-hidden">
-            <Transition :name="ticketDir === 1 ? 'ticket-next' : 'ticket-prev'" mode="out-in">
+            <Transition
+              :name="ticketDir === 1 ? 'ticket-next' : 'ticket-prev'"
+              mode="out-in"
+            >
               <button
                 v-if="currentTicket"
                 :key="ticketIndex"
                 class="flex flex-col gap-1 w-full text-left px-3 py-2.5 rounded-lg bg-white/[0.025] ring-1 ring-white/5 hover:bg-white/[0.06] transition-colors"
-                @click="router.push({ name: 'Ticket', params: { id: currentTicket.Id } })"
+                @click="
+                  router.push({
+                    name: 'Ticket',
+                    params: { id: currentTicket.Id },
+                  })
+                "
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold truncate">{{ currentTicket.Subject }}</span>
+                  <span class="text-xs font-semibold truncate">{{
+                    currentTicket.Subject
+                  }}</span>
                   <span
                     v-if="currentTicket.NewMessage"
-                    :class="['shrink-0 size-1.5 rounded-full', theme.grayscale ? 'bg-white' : 'bg-main']"
+                    :class="[
+                      'shrink-0 size-1.5 rounded-full',
+                      theme.grayscale ? 'bg-white' : 'bg-main',
+                    ]"
                   />
                 </div>
                 <div class="flex items-center gap-2 text-xs text-white/40">
@@ -438,9 +632,12 @@ onMounted(() => {
                   <span
                     :class="[
                       'shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium',
-                      currentTicket.Status ? 'bg-green-500/15 text-green-400' : 'bg-white/10 text-white/40',
+                      currentTicket.Status
+                        ? 'bg-green-500/15 text-green-400'
+                        : 'bg-white/10 text-white/40',
                     ]"
-                  >{{ currentTicket.Status ? "Aberto" : "Fechado" }}</span>
+                    >{{ currentTicket.Status ? "Aberto" : "Fechado" }}</span
+                  >
                 </div>
               </button>
             </Transition>
@@ -448,34 +645,58 @@ onMounted(() => {
         </Container>
 
         <!-- Staff chat (abaixo dos tickets) -->
-        <Container class="flex-1 overflow-hidden flex flex-col gap-3 p-4 min-h-0">
-          <p class="text-xs font-semibold text-white/40 uppercase tracking-widest px-1">Staff chat</p>
-          <div ref="messagesEl" class="flex-1 overflow-y-auto scrollbar-hide flex flex-col gap-2 min-h-0">
-            <Empty v-if="staffMessages.length === 0" text="Nenhuma mensagem ainda." />
-            <TransitionGroup v-else name="chat-msg" tag="div" class="flex flex-col gap-2">
+        <Container
+          class="flex-1 overflow-hidden flex flex-col gap-3 p-4 min-h-0"
+        >
+          <p
+            class="text-xs font-semibold text-white/40 uppercase tracking-widest px-1"
+            >Staff chat</p
+          >
+          <div
+            ref="messagesEl"
+            class="flex-1 overflow-y-auto scrollbar-hide flex flex-col gap-2 min-h-0"
+          >
+            <Empty
+              v-if="staffMessages.length === 0"
+              text="Nenhuma mensagem ainda."
+            />
+            <TransitionGroup
+              v-else
+              name="chat-msg"
+              tag="div"
+              class="flex flex-col gap-2"
+            >
               <div
                 v-for="(msg, i) in staffMessages"
                 :key="i"
                 :class="[
                   'flex flex-col gap-0.5 max-w-[85%]',
-                  msg.Passport === settings.player.Passport ? 'self-end items-end' : 'self-start items-start',
+                  msg.Passport === settings.player.Passport
+                    ? 'self-end items-end'
+                    : 'self-start items-start',
                 ]"
               >
                 <div class="flex items-center gap-1.5 px-1">
                   <span
                     v-if="msg.Passport !== settings.player.Passport"
                     class="text-[10px] font-semibold text-white/50 truncate max-w-[8rem]"
-                  >{{ msg.Name }}</span>
-                  <span class="text-[10px] text-white/25 shrink-0">{{ formatTime(msg.CreatedAt) }}</span>
+                    >{{ msg.Name }}</span
+                  >
+                  <span class="text-[10px] text-white/25 shrink-0">{{
+                    formatTime(msg.CreatedAt)
+                  }}</span>
                 </div>
                 <div
                   :class="[
                     'px-3 py-2 rounded-xl text-xs leading-relaxed break-words',
                     msg.Passport === settings.player.Passport
-                      ? (theme.grayscale ? 'bg-white/20 text-white' : 'bg-main/30 text-white')
+                      ? theme.grayscale
+                        ? 'bg-white/20 text-white'
+                        : 'bg-main/30 text-white'
                       : 'bg-white/[0.06] text-white/80',
                   ]"
-                >{{ msg.Message }}</div>
+                  >{{ msg.Message }}</div
+                >
               </div>
             </TransitionGroup>
           </div>
@@ -491,7 +712,9 @@ onMounted(() => {
               :class="[
                 'size-9 shrink-0 flex items-center justify-center rounded-lg transition-colors',
                 chatInput.trim()
-                  ? (theme.grayscale ? 'bg-white text-from hover:bg-neutral-300' : 'bg-main text-mainText hover:bg-mainHover')
+                  ? theme.grayscale
+                    ? 'bg-white text-from hover:bg-neutral-300'
+                    : 'bg-main text-mainText hover:bg-mainHover'
                   : 'bg-white/[0.04] text-white/20 cursor-default',
               ]"
               @click="sendChatMessage"
@@ -510,7 +733,10 @@ onMounted(() => {
       title="Anunciar"
       confirmText="Enviar"
       :loading="announceBusy"
-      @close="announceDialog = false; announceText = ''"
+      @close="
+        announceDialog = false;
+        announceText = '';
+      "
       @confirm="sendAnnounce"
     >
       <textarea
@@ -530,7 +756,9 @@ onMounted(() => {
       @close="healAllDialog = false"
       @confirm="doHealAll"
     >
-      <p class="text-sm text-white/60 text-center">Todos os jogadores online serão curados. Deseja continuar?</p>
+      <p class="text-sm text-white/60 text-center"
+        >Todos os jogadores online serão curados. Deseja continuar?</p
+      >
     </Dialog>
 
     <Dialog
@@ -542,7 +770,9 @@ onMounted(() => {
       @close="reviveAllDialog = false"
       @confirm="doReviveAll"
     >
-      <p class="text-sm text-white/60 text-center">Todos os jogadores mortos serão revividos. Deseja continuar?</p>
+      <p class="text-sm text-white/60 text-center"
+        >Todos os jogadores mortos serão revividos. Deseja continuar?</p
+      >
     </Dialog>
 
     <Dialog
@@ -554,7 +784,9 @@ onMounted(() => {
       @close="clearVehiclesDialog = false"
       @confirm="doClearVehicles"
     >
-      <p class="text-sm text-white/60 text-center">Todos os veículos spawnados serão removidos. Deseja continuar?</p>
+      <p class="text-sm text-white/60 text-center"
+        >Todos os veículos spawnados serão removidos. Deseja continuar?</p
+      >
     </Dialog>
 
     <Dialog
@@ -567,7 +799,9 @@ onMounted(() => {
       @confirm="doKickAll"
     >
       <div class="flex flex-col gap-3">
-        <p class="text-sm text-white/60 text-center">Todos os jogadores serão expulsos do servidor.</p>
+        <p class="text-sm text-white/60 text-center"
+          >Todos os jogadores serão expulsos do servidor.</p
+        >
         <input
           v-model="kickAllReason"
           type="text"
@@ -635,11 +869,28 @@ onMounted(() => {
 .ticket-prev-leave-active {
   transition: all 0.2s ease;
 }
-.chat-msg-enter-active { transition: all 0.25s ease; }
-.chat-msg-enter-from  { opacity: 0; transform: translateY(10px); }
+.chat-msg-enter-active {
+  transition: all 0.25s ease;
+}
+.chat-msg-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
 
-.ticket-next-enter-from { opacity: 0; transform: translateX(20px); }
-.ticket-next-leave-to  { opacity: 0; transform: translateX(-20px); }
-.ticket-prev-enter-from { opacity: 0; transform: translateX(-20px); }
-.ticket-prev-leave-to  { opacity: 0; transform: translateX(20px); }
+.ticket-next-enter-from {
+  opacity: 0;
+  transform: translateX(20px);
+}
+.ticket-next-leave-to {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+.ticket-prev-enter-from {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+.ticket-prev-leave-to {
+  opacity: 0;
+  transform: translateX(20px);
+}
 </style>

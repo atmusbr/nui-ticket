@@ -34,7 +34,12 @@ watch(
   () => props.show,
   async (value) => {
     await nextTick();
-    if (value && dialogRef.value && popupIgnore && !popupIgnore.includes(dialogRef.value))
+    if (
+      value &&
+      dialogRef.value &&
+      popupIgnore &&
+      !popupIgnore.includes(dialogRef.value)
+    )
       popupIgnore.push(dialogRef.value);
   },
 );
