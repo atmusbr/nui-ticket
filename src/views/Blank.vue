@@ -8,7 +8,7 @@ const settings = useSettings();
 
 onMounted(() => {
   if (settings.display) {
-    if (settings.admin) router.push({ name: "Characters" });
+    if (settings.admin) router.push({ name: "Home" });
     else router.push({ name: "UserTickets" });
   }
 });
