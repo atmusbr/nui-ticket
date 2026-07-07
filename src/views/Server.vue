@@ -126,7 +126,7 @@ onMounted(() => {
       <Loading v-if="loading" text="Carregando..." />
       <Container v-else class="relative w-96 h-full rounded-md overflow-hidden">
         <img
-          :src="`./images/weather-${isNight ? 'night' : 'day'}.jpg`"
+          :src="`./images/weather-${isNight ? 'night' : 'day'}.webp`"
           class="masked-image"
         />
         <div class="absolute top-4 left-4 text-gray-900">
