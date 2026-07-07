@@ -13,7 +13,6 @@ import Container from "@components/Container.vue";
 import Loading from "@components/Loading.vue";
 import Empty from "@components/Empty.vue";
 import Dialog from "@components/Dialog.vue";
-import Select from "@components/Select.vue";
 
 import HomeIcon from "@icons/Home.vue";
 import Ticket from "@icons/Ticket.vue";
@@ -24,7 +23,6 @@ import Send from "@icons/Send.vue";
 import Crown from "@icons/Crown.vue";
 import Car from "@icons/Car.vue";
 import NoSymbol from "@icons/NoSymbol.vue";
-import Shield from "@icons/Shield.vue";
 import Left from "@icons/Left.vue";
 import Right from "@icons/Right.vue";
 
@@ -45,28 +43,7 @@ const kickAllDialog = ref(false);
 const kickAllReason = ref("");
 const spawnVehDialog = ref(false);
 const spawnVehModel = ref("");
-const addGroupDialog = ref(false);
-const addGroupPassport = ref("");
-const addGroupValue = ref("");
-const addGroupHierarchy = ref(null);
 
-const availableGroups = computed(() =>
-  Object.entries(theme.value.groups ?? {})
-    .filter(([, g]) => !g.Block)
-    .map(([key, g]) => ({ Label: g.Name || key, Value: key })),
-);
-const addGroupHierarchies = computed(() =>
-  addGroupValue.value && theme.value.groups?.[addGroupValue.value]?.Hierarchy
-    ? theme.value.groups[addGroupValue.value].Hierarchy.map((h, i) => ({
-        Label: h,
-        Value: i + 1,
-      }))
-    : [],
-);
-
-watch(addGroupValue, () => {
-  addGroupHierarchy.value = null;
-});
 
 const staffMessages = ref([]);
 const chatInput = ref("");
@@ -87,11 +64,8 @@ useNuiEvent("StaffMessage", (msg) => {
 
 const fmt = (n) => Number(n).toLocaleString("pt-BR");
 const playersOnline = computed(() => data.value?.PlayersOnline ?? 0);
-const playersTotal = computed(() => data.value?.PlayersTotal ?? null);
 const ticketsOpen = computed(() => data.value?.TicketsOpen ?? 0);
-const ticketsTotal = computed(() => data.value?.TicketsTotal ?? null);
 const staffOnline = computed(() => data.value?.StaffOnline ?? 0);
-const staffTotal = computed(() => data.value?.StaffTotal ?? null);
 const recentTickets = computed(() => data.value?.RecentTickets ?? []);
 const ticketIndex = ref(0);
 const ticketDir = ref(1);
@@ -114,11 +88,11 @@ const groupList = computed(() =>
     .filter(([, g]) => !g.Block)
     .map(([key, g]) => {
       const raw = data.value?.PlayersByGroup?.[key];
-      const online = typeof raw === "object" ? (raw?.online ?? 0) : (raw ?? 0);
-      const total = typeof raw === "object" ? (raw?.total ?? 0) : 0;
-      return { key, name: g.Name || key, online, total };
+      const online = typeof raw === "object" ? (raw?.Online ?? 0) : (raw ?? 0);
+      const total = typeof raw === "object" ? (raw?.Total ?? 0) : 0;
+      return { key, name: g.Name || key, Online: online, Total: total };
     })
-    .sort((a, b) => b.online - a.online),
+    .sort((a, b) => b.Online - a.Online),
 );
 
 const quickActions = computed(() => [
@@ -171,18 +145,7 @@ const quickActions = computed(() => [
       spawnVehDialog.value = true;
       spawnVehModel.value = "";
     },
-  },
-  {
-    icon: Shield,
-    label: "Adicionar grupo",
-    allowed: settings.permissions.Home?.AddGroup,
-    action: () => {
-      addGroupDialog.value = true;
-      addGroupPassport.value = "";
-      addGroupValue.value = "";
-      addGroupHierarchy.value = null;
-    },
-  },
+  }
 ]);
 
 const visibleActions = computed(() =>
@@ -285,32 +248,6 @@ const doSpawnVeh = () => {
           text: `"${spawnVehModel.value.trim()}" foi spawnado.`,
         });
       spawnVehDialog.value = false;
-    })
-    .finally(() => (actionBusy.value = false));
-};
-
-const doAddGroup = () => {
-  if (
-    actionBusy.value ||
-    !addGroupPassport.value.trim() ||
-    !addGroupValue.value ||
-    !addGroupHierarchy.value
-  )
-    return;
-  actionBusy.value = true;
-  fetchNui("AddGroup", {
-    Passport: Number(addGroupPassport.value.trim()),
-    Group: addGroupValue.value,
-    Hierarchy: addGroupHierarchy.value,
-  })
-    .then((ok) => {
-      if (ok)
-        notify({
-          type: "verde",
-          title: "Grupo adicionado",
-          text: `Grupo "${addGroupValue.value}" adicionado.`,
-        });
-      addGroupDialog.value = false;
     })
     .finally(() => (actionBusy.value = false));
 };
@@ -491,7 +428,7 @@ onMounted(() => {
               :key="g.key"
               :class="[
                 'flex flex-col gap-2 p-4 transition-colors',
-                g.online > 0 ? 'ring-main/20' : '',
+                g.Online > 0 ? 'ring-main/20' : '',
               ]"
             >
               <div class="flex items-center justify-between gap-1.5">
@@ -499,7 +436,7 @@ onMounted(() => {
                   g.name
                 }}</p>
                 <div
-                  v-if="g.online > 0"
+                  v-if="g.Online > 0"
                   :class="[
                     'size-1.5 rounded-full shrink-0 relative',
                     theme.grayscale ? 'bg-white' : 'bg-main',
@@ -516,16 +453,16 @@ onMounted(() => {
               <p
                 :class="[
                   'text-2xl font-bold leading-none',
-                  g.online > 0
+                  g.Online > 0
                     ? theme.grayscale
                       ? 'text-white'
                       : 'text-main'
                     : 'text-white/15',
                 ]"
-                >{{ g.online }}</p
+                >{{ g.Online }}</p
               >
               <p class="text-xs text-white/25 leading-none">
-                {{ g.total > 0 ? `/ ${g.total} total` : "nenhum cadastrado" }}
+                {{ g.Total > 0 ? `/ ${g.Total} total` : "nenhum cadastrado" }}
               </p>
             </Container>
           </div>
@@ -534,7 +471,7 @@ onMounted(() => {
         <!-- Ações rápidas (inferior esquerdo) -->
         <div
           v-if="visibleActions.length > 0"
-          class="grid grid-cols-7 gap-2 shrink-0"
+          class="grid grid-cols-6 gap-2 shrink-0"
         >
           <button
             v-for="a in visibleActions"
@@ -826,38 +763,6 @@ onMounted(() => {
         placeholder="Nome do modelo (ex: adder)..."
         class="w-full h-10 bg-white/[0.03] ring-1 ring-white/10 rounded-lg px-4 text-sm focus:outline-none focus:ring-white/20 placeholder:text-white/20"
       />
-    </Dialog>
-
-    <Dialog
-      :show="addGroupDialog"
-      :icon="Shield"
-      title="Adicionar grupo"
-      confirmText="Confirmar"
-      :loading="actionBusy"
-      @close="addGroupDialog = false"
-      @confirm="doAddGroup"
-    >
-      <div class="space-y-4">
-        <input
-          v-model="addGroupPassport"
-          type="number"
-          placeholder="Passaporte do jogador..."
-          class="w-full h-10 bg-white/[0.03] ring-1 ring-white/10 rounded-lg px-4 text-sm focus:outline-none focus:ring-white/20 placeholder:text-white/20"
-        />
-        <Select
-          v-model="addGroupValue"
-          :options="availableGroups"
-          placeholder="Selecione um grupo"
-        />
-        <Select
-          v-if="addGroupValue"
-          v-model="addGroupHierarchy"
-          :options="addGroupHierarchies"
-          placeholder="Selecione uma hierarquia"
-          :sort="() => 1"
-          hide-search
-        />
-      </div>
     </Dialog>
   </div>
 </template>
