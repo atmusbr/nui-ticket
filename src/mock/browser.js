@@ -360,7 +360,6 @@ if (import.meta.env.DEV && isBrowser()) {
       2: { item: "alliance2", amount: 1 },
       3: { item: "a_c_husky", amount: 1 },
       4: { item: "ammobox", amount: 2 },
-      5: { item: "blueprint_bench", amount: 1 },
       6: { item: "backpackg", amount: 1 },
       7: { item: "analgesic", amount: 3 },
       8: { item: "blueberryjuice", amount: 4 },
