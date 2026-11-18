@@ -282,17 +282,19 @@ const toggleDeleteVehicle = (v, vehicle = null) => {
 const deleteVehicle = () => {
   if (!busy.value && character.value && selectedVehicle.value) {
     busy.value = true;
+    const passport = character.value.Passport;
     fetchNui("DeleteVehicle", {
-      Passport: character.value.Passport,
+      Passport: passport,
       Plate: selectedVehicle.value.Plate,
     })
       .then((ok) => {
-        if (ok)
-          vehicles.value = vehicles.value.filter(
-            (v) => v.Plate !== selectedVehicle.value.Plate,
-          );
+        if (ok === true) {
+          toggleDeleteVehicle(false);
+          if (character.value?.Passport === passport) return loadVehicles(passport);
+        }
       })
-      .finally(() => toggleDeleteVehicle(false));
+      .catch(() => notify({ type: "vermelho", title: "Erro", text: "Não foi possível excluir o veículo." }))
+      .finally(() => (busy.value = false));
   }
 };
 
@@ -313,25 +315,20 @@ const addItem = () => {
     amount > 0
   ) {
     busy.value = true;
+    const passport = character.value.Passport;
     fetchNui("AddItem", {
-      Passport: character.value.Passport,
+      Passport: passport,
       Item: addItemName.value.trim().toLowerCase(),
       Amount: amount,
     })
       .then((ok) => {
-        if (ok) {
-          const nextSlot =
-            Math.max(-1, ...Object.keys(inventory.value).map(Number)) + 1;
-          inventory.value = {
-            ...inventory.value,
-            [nextSlot]: {
-              item: addItemName.value.trim().toLowerCase(),
-              amount,
-            },
-          };
+        if (ok === true) {
+          toggleAddItem(false);
+          if (character.value?.Passport === passport) return loadInventory(passport);
         }
       })
-      .finally(() => toggleAddItem(false));
+      .catch(() => notify({ type: "vermelho", title: "Erro", text: "Não foi possível adicionar o item." }))
+      .finally(() => (busy.value = false));
   }
 };
 
@@ -343,19 +340,21 @@ const toggleRemoveItem = (v, item = null) => {
 const removeItem = () => {
   if (!busy.value && character.value && selectedItem.value) {
     busy.value = true;
+    const passport = character.value.Passport;
     fetchNui("RemoveItem", {
-      Passport: character.value.Passport,
+      Passport: passport,
       Slot: selectedItem.value.slot,
       Item: selectedItem.value.item,
+      Amount: selectedItem.value.amount,
     })
       .then((ok) => {
-        if (ok) {
-          const updated = { ...inventory.value };
-          delete updated[selectedItem.value.slot];
-          inventory.value = updated;
+        if (ok === true) {
+          toggleRemoveItem(false);
+          if (character.value?.Passport === passport) return loadInventory(passport);
         }
       })
-      .finally(() => toggleRemoveItem(false));
+      .catch(() => notify({ type: "vermelho", title: "Erro", text: "Não foi possível remover o item." }))
+      .finally(() => (busy.value = false));
   }
 };
 
@@ -375,21 +374,20 @@ const addVehicle = () => {
     addVehicleModel.value.trim()
   ) {
     busy.value = true;
+    const passport = character.value.Passport;
     fetchNui("AddVehicle", {
-      Passport: character.value.Passport,
+      Passport: passport,
       Plate: addVehiclePlate.value.trim().toUpperCase(),
       Model: addVehicleModel.value.trim().toLowerCase(),
     })
       .then((ok) => {
-        if (ok)
-          vehicles.value.push({
-            Plate: addVehiclePlate.value.trim().toUpperCase(),
-            Model: addVehicleModel.value.trim().toLowerCase(),
-            Garage: null,
-            Impound: false,
-          });
+        if (ok === true) {
+          toggleAddVehicle(false);
+          if (character.value?.Passport === passport) return loadVehicles(passport);
+        }
       })
-      .finally(() => toggleAddVehicle(false));
+      .catch(() => notify({ type: "vermelho", title: "Erro", text: "Não foi possível adicionar o veículo." }))
+      .finally(() => (busy.value = false));
   }
 };
 
@@ -401,19 +399,19 @@ const toggleReleaseImpound = (v, vehicle = null) => {
 const releaseImpound = () => {
   if (!busy.value && character.value && selectedVehicle.value) {
     busy.value = true;
+    const passport = character.value.Passport;
     fetchNui("ReleaseImpound", {
-      Passport: character.value.Passport,
+      Passport: passport,
       Plate: selectedVehicle.value.Plate,
     })
       .then((ok) => {
-        if (ok) {
-          const v = vehicles.value.find(
-            (v) => v.Plate === selectedVehicle.value.Plate,
-          );
-          if (v) v.Impound = false;
+        if (ok === true) {
+          toggleReleaseImpound(false);
+          if (character.value?.Passport === passport) return loadVehicles(passport);
         }
       })
-      .finally(() => toggleReleaseImpound(false));
+      .catch(() => notify({ type: "vermelho", title: "Erro", text: "Não foi possível liberar o veículo." }))
+      .finally(() => (busy.value = false));
   }
 };
 
@@ -423,7 +421,9 @@ const vehicleWaypoint = (vehicle) => {
     fetchNui("VehicleWaypoint", {
       Passport: character.value.Passport,
       Plate: vehicle.Plate,
-    }).finally(() => (busy.value = false));
+    })
+      .catch(() => notify({ type: "vermelho", title: "Erro", text: "Não foi possível marcar o veículo no mapa." }))
+      .finally(() => (busy.value = false));
   }
 };
 
@@ -433,28 +433,53 @@ const storeVehicle = (vehicle) => {
     fetchNui("StoreVehicle", {
       Passport: character.value.Passport,
       Plate: vehicle.Plate,
-    }).finally(() => (busy.value = false));
+    })
+      .catch(() => notify({ type: "vermelho", title: "Erro", text: "Não foi possível guardar o veículo." }))
+      .finally(() => (busy.value = false));
+  }
+};
+
+const loadInventory = async (passport) => {
+  inventoryLoading.value = true;
+  inventoryLoaded.value = false;
+  try {
+    const data = await fetchNui("Inventory", { Passport: passport });
+    if (character.value?.Passport === passport && data) {
+      inventory.value = data;
+      inventoryLoaded.value = true;
+    }
+  } catch {
+    notify({ type: "vermelho", title: "Erro", text: "Não foi possível consultar o inventário." });
+  } finally {
+    if (character.value?.Passport === passport) inventoryLoading.value = false;
+  }
+};
+
+const loadVehicles = async (passport) => {
+  vehiclesLoading.value = true;
+  vehiclesLoaded.value = false;
+  try {
+    const data = await fetchNui("Vehicles", { Passport: passport });
+    if (character.value?.Passport === passport && data) {
+      vehicles.value = Array.isArray(data) ? data : [];
+      vehiclesLoaded.value = true;
+    }
+  } catch {
+    notify({ type: "vermelho", title: "Erro", text: "Não foi possível consultar os veículos." });
+  } finally {
+    if (character.value?.Passport === passport) vehiclesLoading.value = false;
   }
 };
 
 watch(tab, (value) => {
-  if (value === "inventory" && character.value && !inventoryLoaded.value) {
-    inventoryLoading.value = true;
-    fetchNui("Inventory", { Passport: character.value.Passport })
-      .then((data) => {
-        if (data) inventory.value = data;
-        inventoryLoaded.value = true;
-      })
-      .finally(() => (inventoryLoading.value = false));
+  const passport = character.value?.Passport;
+  if (!passport) return;
+
+  if (value === "inventory" && !inventoryLoaded.value && !inventoryLoading.value) {
+    loadInventory(passport);
   }
-  if (value === "vehicles" && character.value && !vehiclesLoaded.value) {
-    vehiclesLoading.value = true;
-    fetchNui("Vehicles", { Passport: character.value.Passport })
-      .then((data) => {
-        if (data) vehicles.value = data;
-        vehiclesLoaded.value = true;
-      })
-      .finally(() => (vehiclesLoading.value = false));
+  if (value === "vehicles" && !vehiclesLoaded.value && !vehiclesLoading.value) {
+    loadVehicles(passport);
   }
 });
 
@@ -730,19 +755,30 @@ const gemAction = (type) => {
 watch(
   () => props.passport,
   (value) => {
+    character.value = null;
+    tab.value = "actions";
+    addItemDialog.value = false;
+    removeItemDialog.value = false;
+    addVehicleDialog.value = false;
+    deleteVehicleDialog.value = false;
+    releaseImpoundDialog.value = false;
     inventory.value = {};
     inventoryLoaded.value = false;
+    inventoryLoading.value = false;
     vehicles.value = [];
     vehiclesLoaded.value = false;
+    vehiclesLoading.value = false;
     if (value) {
       loading.value = true;
       fetchNui("Character", { Passport: value })
         .then((data) => {
-          if (data) character.value = data;
+          if (props.passport === value && data) character.value = data;
         })
-        .finally(() => (loading.value = false));
+        .finally(() => {
+          if (props.passport === value) loading.value = false;
+        });
     } else {
-      character.value = null;
+      loading.value = false;
     }
   },
   { immediate: true },

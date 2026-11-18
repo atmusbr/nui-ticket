@@ -197,6 +197,86 @@ if (import.meta.env.DEV && isBrowser()) {
     return true;
   };
 
+  const assets = new Map();
+  function characterAssets(passport) {
+    const id = Number(passport);
+    if (!assets.has(id)) {
+      const vehicles = [
+      {
+        Plate: "ABC1234",
+        Model: "adder",
+        Garage: "Garagem Central",
+        Impound: false,
+      },
+      {
+        Plate: "XYZ5678",
+        Model: "zentorno",
+        Garage: "Garagem do Porto",
+        Impound: false,
+      },
+      { Plate: "IMP0001", Model: "sultan", Garage: null, Impound: true },
+      {
+        Plate: "BRZ9988",
+        Model: "elegy2",
+        Garage: "Garagem Central",
+        Impound: false,
+      },
+      {
+        Plate: "MOTO001",
+        Model: "hakuchou",
+        Garage: "Garagem do Aeroporto",
+        Impound: false,
+      },
+      {
+        Plate: "VAN4321",
+        Model: "speedo",
+        Garage: "Garagem Norte",
+        Impound: false,
+      },
+      { Plate: "IMP0002", Model: "oracle2", Garage: null, Impound: true },
+      {
+        Plate: "SUV7777",
+        Model: "granger",
+        Garage: "Garagem Central",
+        Impound: false,
+      },
+      {
+        Plate: "OLD1990",
+        Model: "peyote",
+        Garage: "Garagem do Porto",
+        Impound: false,
+      },
+      {
+        Plate: "TRK0099",
+        Model: "bison",
+        Garage: "Garagem Norte",
+        Impound: false,
+      },
+    ].map((vehicle, index) => ({ ...vehicle, Spawned: index === 0 }));
+      const items = {
+      0: { item: "WEAPON_PISTOL", amount: 1 },
+      1: { item: "bandage", amount: 5 },
+      2: { item: "alliance2", amount: 1 },
+      3: { item: "a_c_husky", amount: 1 },
+      4: { item: "ammobox", amount: 2 },
+      6: { item: "backpackg", amount: 1 },
+      7: { item: "analgesic", amount: 3 },
+      8: { item: "blueberryjuice", amount: 4 },
+      9: { item: "blue_essence", amount: 30 },
+      };
+      assets.set(id, { vehicles, items });
+    }
+    return assets.get(id);
+  }
+
+  const findVehicle = (passport, plate) =>
+    characterAssets(passport).vehicles.find((vehicle) => vehicle.Plate === plate);
+
+  function assetNotice(ok, message) {
+    send("Notify", { Title: ok ? "Sucesso" : "Atenção", Message: message, Type: ok ? "verde" : "amarelo" });
+    return ok;
+  }
+
   const callbacks = {
     Home: () => ({
       PlayersOnline: 12,
@@ -302,76 +382,65 @@ if (import.meta.env.DEV && isBrowser()) {
     KickAll: ok,
     SpawnVehicle: ok,
     SendStaffMessage: ok,
-    Vehicles: () => [
-      {
-        Plate: "ABC1234",
-        Model: "adder",
-        Garage: "Garagem Central",
-        Impound: false,
-      },
-      {
-        Plate: "XYZ5678",
-        Model: "zentorno",
-        Garage: "Garagem do Porto",
-        Impound: false,
-      },
-      { Plate: "IMP0001", Model: "sultan", Garage: null, Impound: true },
-      {
-        Plate: "BRZ9988",
-        Model: "elegy2",
-        Garage: "Garagem Central",
-        Impound: false,
-      },
-      {
-        Plate: "MOTO001",
-        Model: "hakuchou",
-        Garage: "Garagem do Aeroporto",
-        Impound: false,
-      },
-      {
-        Plate: "VAN4321",
-        Model: "speedo",
-        Garage: "Garagem Norte",
-        Impound: false,
-      },
-      { Plate: "IMP0002", Model: "oracle2", Garage: null, Impound: true },
-      {
-        Plate: "SUV7777",
-        Model: "granger",
-        Garage: "Garagem Central",
-        Impound: false,
-      },
-      {
-        Plate: "OLD1990",
-        Model: "peyote",
-        Garage: "Garagem do Porto",
-        Impound: false,
-      },
-      {
-        Plate: "TRK0099",
-        Model: "bison",
-        Garage: "Garagem Norte",
-        Impound: false,
-      },
-    ],
-    Inventory: () => ({
-      0: { item: "WEAPON_PISTOL", amount: 1 },
-      1: { item: "bandage", amount: 5 },
-      2: { item: "alliance2", amount: 1 },
-      3: { item: "a_c_husky", amount: 1 },
-      4: { item: "ammobox", amount: 2 },
-      6: { item: "backpackg", amount: 1 },
-      7: { item: "analgesic", amount: 3 },
-      8: { item: "blueberryjuice", amount: 4 },
-      9: { item: "blue_essence", amount: 30 },
-    }),
-    AddItem: ok,
-    RemoveItem: ok,
-    AddVehicle: ok,
-    DeleteVehicle: ok,
-    ReleaseImpound: ok,
-    VehicleWaypoint: ok,
-    StoreVehicle: ok,
+    Inventory: ({ Passport }) => characterAssets(Passport).items,
+    Vehicles: ({ Passport }) => characterAssets(Passport).vehicles,
+    AddItem: ({ Passport, Item, Amount }) => {
+      if (!characterDetail(Passport).Online) return assetNotice(false, "O jogador precisa estar online para receber itens.");
+      if (!Item || !Number.isInteger(Amount) || Amount <= 0) return assetNotice(false, "Item ou quantidade inválida.");
+
+      const { items } = characterAssets(Passport);
+      const item = Item.startsWith("weapon_") ? Item.toUpperCase() : Item;
+      const existing = Object.values(items).find((entry) => entry.item === item);
+      if (existing) {
+        existing.amount += Amount;
+      } else {
+        let slot = 5;
+        while (items[slot]) slot += 1;
+        items[slot] = { item, amount: Amount };
+      }
+      return assetNotice(true, "Item adicionado.");
+    },
+    RemoveItem: ({ Passport, Slot, Item, Amount }) => {
+      if (!characterDetail(Passport).Online) return assetNotice(false, "O jogador precisa estar online para remover itens.");
+      const { items } = characterAssets(Passport);
+      if (items[Slot]?.item !== Item || items[Slot]?.amount !== Amount)
+        return assetNotice(false, "O item mudou no inventário. Confira o slot e tente novamente.");
+
+      delete items[Slot];
+      return assetNotice(true, "Item removido.");
+    },
+    AddVehicle: ({ Passport, Plate, Model }) => {
+      const { vehicles } = characterAssets(Passport);
+      if (!/^[A-Z0-9]{1,8}$/.test(Plate) || !Model || vehicles.some((vehicle) => vehicle.Plate === Plate))
+        return assetNotice(false, "Confira a placa e o modelo do veículo.");
+
+      vehicles.push({ Plate, Model, Impound: false, Spawned: false });
+      return assetNotice(true, "Veículo adicionado.");
+    },
+    DeleteVehicle: ({ Passport, Plate }) => {
+      const { vehicles } = characterAssets(Passport);
+      const index = vehicles.findIndex((vehicle) => vehicle.Plate === Plate);
+      if (index === -1) return assetNotice(false, "Veículo não encontrado para esse passaporte.");
+      vehicles.splice(index, 1);
+      return assetNotice(true, "Veículo removido.");
+    },
+    ReleaseImpound: ({ Passport, Plate }) => {
+      const vehicle = findVehicle(Passport, Plate);
+      if (!vehicle?.Impound) return assetNotice(false, "O veículo não está apreendido ou não pôde ser liberado.");
+
+      vehicle.Impound = false;
+      return assetNotice(true, "Veículo liberado.");
+    },
+    VehicleWaypoint: ({ Passport, Plate }) => findVehicle(Passport, Plate)?.Spawned
+      ? assetNotice(true, "Veículo marcado no mapa.")
+      : assetNotice(false, "Veículo indisponível para localizar."),
+    StoreVehicle: ({ Passport, Plate }) => {
+      const vehicle = findVehicle(Passport, Plate);
+      if (!vehicle?.Spawned) return assetNotice(false, "O veículo já está guardado ou indisponível.");
+
+      vehicle.Spawned = false;
+      return assetNotice(true, "Veículo guardado.");
+    },
   };
 
   window.fetch = async (input, init) => {
